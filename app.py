@@ -131,6 +131,17 @@ def create_app(config_name: str | None = None) -> Flask:
                 return redirect(url_for("auth.login"))
             session["last_activity_ts"] = now_ts
 
+    # Seed/ensure the env-configured admin (SEED_ADMIN_EMAIL/PASSWORD) so it
+    # always exists verified on hosts with an ephemeral DB (Render free
+    # SQLite resets on redeploy/restart). No-op when the vars are unset;
+    # never block startup if seeding fails.
+    try:
+        from database import seed_admin_from_env
+
+        seed_admin_from_env()
+    except Exception:
+        app.logger.exception("Admin seeding failed; continuing startup")
+
     # Register all blueprints
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)

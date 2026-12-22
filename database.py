@@ -63,3 +63,34 @@ def test_connection():
         print(f"[ERROR] {e}"); return False
 if __name__=="__main__":
     sys.exit(0 if test_connection() else 1)
+
+def seed_admin_from_env():
+    """Ensure the SEED_ADMIN_* admin exists, verified/active, role=admin.
+
+    Idempotent/self-healing and safe on every startup: recreates the admin
+    after an ephemeral-DB reset (Render free SQLite), and promotes an
+    existing unverified registration with the same email (which login would
+    otherwise block on email verification), resetting its password to
+    SEED_ADMIN_PASSWORD so the env vars stay the source of truth.
+    No-op returning False when the vars are unset; never creates a default
+    admin with a guessable password. Lives here (not database/seed_admin.py)
+    because database.py shadows the database/ folder on import.
+    """
+    email = os.getenv("SEED_ADMIN_EMAIL", "").strip().lower()
+    password = os.getenv("SEED_ADMIN_PASSWORD", "").strip()
+    full_name = os.getenv("SEED_ADMIN_NAME", "System Administrator").strip() or "System Administrator"
+    if not email or not password:
+        return False
+    import bcrypt
+    password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")
+    existing = execute_query("SELECT id FROM users WHERE email = %s", (email,), fetch="one")
+    if existing:
+        execute_query(
+            "UPDATE users SET full_name = %s, password_hash = %s, role = 'admin', is_verified = 1, is_active = 1 WHERE id = %s",
+            (full_name, password_hash, existing["id"]), fetch="none", commit=True)
+    else:
+        execute_query(
+            "INSERT INTO users (full_name, email, password_hash, role, is_verified, is_active) VALUES (%s, %s, %s, 'admin', 1, 1)",
+            (full_name, email, password_hash), fetch="none", commit=True)
+    print(f"[OK] Admin user '{email}' ensured verified/active with role=admin.")
+    return True

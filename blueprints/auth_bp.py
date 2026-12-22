@@ -164,16 +164,24 @@ def register():
         bcrypt_ext = current_app.extensions["bcrypt"]
         pw_hash = bcrypt_ext.generate_password_hash(form.password.data).decode("utf-8")
         chosen_lang = current_lang()
+        # MAIL_DEV_MODE means no real mail is sent (e.g. Render free demo):
+        # verification links only ever appeared on-screen, so requiring the
+        # click just blocks login. Auto-verify instead in that mode.
+        dev_mode = bool(current_app.config.get("MAIL_DEV_MODE", True))
 
         execute_query(
             """
             INSERT INTO users (full_name, email, password_hash, role, language, is_verified, is_active)
-            VALUES (%s, %s, %s, 'user', %s, 0, 1)
+            VALUES (%s, %s, %s, 'user', %s, %s, 1)
             """,
-            (form.full_name.data.strip(), email, pw_hash, chosen_lang),
+            (form.full_name.data.strip(), email, pw_hash, chosen_lang, 1 if dev_mode else 0),
             fetch="none",
             commit=True,
         )
+
+        if dev_mode:
+            flash(t("flash.register_dev_verified"), "success")
+            return redirect(url_for("auth.login"))
 
         token = generate_token(email, VERIFY_SALT)
         verify_url = url_for("auth.verify_email", token=token, _external=True)
@@ -249,6 +257,18 @@ def login():
         if not row["is_active"]:
             flash(t("flash.account_deactivated"), "danger")
             return render_template("login.html", form=form), 403
+
+        if not row["is_verified"] and current_app.config.get("MAIL_DEV_MODE", True):
+            # No real mail in dev mode, so the verification link can never
+            # arrive by email; auto-verify on correct-password login instead
+            # of blocking forever (covers accounts registered before this).
+            execute_query(
+                "UPDATE users SET is_verified = 1 WHERE id = %s",
+                (row["id"],),
+                fetch="none",
+                commit=True,
+            )
+            row = {**row, "is_verified": 1}
 
         if not row["is_verified"]:
             user_lang = row.get("language") or current_lang()

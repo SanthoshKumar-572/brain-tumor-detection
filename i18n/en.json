@@ -79,6 +79,7 @@
   "flash.session_expired": "Your session expired due to inactivity. Please sign in again.",
   "flash.email_exists": "An account with this email already exists.",
   "flash.register_dev": "Registration successful! DEV MODE verification link: {url}",
+  "flash.register_dev_verified": "Registration successful! You may now sign in.",
   "flash.register_smtp": "Registration successful! Please check your email to verify your account.",
   "flash.verify_invalid": "Verification link is invalid or has expired.",
   "flash.account_not_found": "Account not found.",
