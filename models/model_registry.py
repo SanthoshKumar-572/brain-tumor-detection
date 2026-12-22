@@ -5,10 +5,13 @@ and validation-derived ensemble weights. Models load ONCE per process, never per
 
 import json
 from pathlib import Path
+import tempfile
 import threading
 from typing import Any, Optional
 
 import tensorflow as tf
+
+from models.keras_fix import fixed_keras_path
 
 # Import custom serializable layers/losses so tf.keras.models.load_model resolves them
 from models.resnet_model import ResNetScaleLayer  # noqa: F401
@@ -79,11 +82,25 @@ class ModelRegistry:
                     f"No trained checkpoint found for '{model_key}' under {model_dir}."
                 )
 
-            loaded = tf.keras.models.load_model(
-                str(model_path),
-                custom_objects=self._custom_objects(),
-                compile=False,
-            )
+            # Models were saved on Windows: HDF5 weight keys contain
+            # backslashes, which Linux Keras cannot find. Rewrite to a
+            # fixed copy first (no-op for correctly saved files).
+            cache_dir = Path(tempfile.gettempdir()) / "fixed_keras_models" / model_key
+            load_path = fixed_keras_path(model_path, cache_dir)
+            try:
+                loaded = tf.keras.models.load_model(
+                    str(load_path),
+                    custom_objects=self._custom_objects(),
+                    compile=False,
+                    safe_mode=False,
+                )
+            except TypeError:
+                # Older Keras without safe_mode argument.
+                loaded = tf.keras.models.load_model(
+                    str(load_path),
+                    custom_objects=self._custom_objects(),
+                    compile=False,
+                )
             self._models[model_key] = loaded
             in_shape = loaded.input_shape
             if isinstance(in_shape, list):
