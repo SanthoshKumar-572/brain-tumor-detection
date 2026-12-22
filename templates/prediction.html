@@ -3,6 +3,7 @@
 {% block page_heading %}{{ t('pred.heading') }}{% endblock %}
 
 {% block content %}
+{% from "icons.html" import icon %}
 <div class="pipeline-stepper mb-3">
   <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
   <a class="pipeline-step" href="{{ url_for('preprocessing.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
@@ -103,7 +104,7 @@
 
 <!-- Plain-Language Result Explanation Card -->
 <div class="med-card p-4 mb-4 border-start border-primary border-4 bg-white">
-  <h6 class="fw-bold text-primary mb-2"><i class="bi bi-chat-square-text-fill me-2"></i>{{ t('result.explain_title') }}</h6>
+  <h6 class="fw-bold text-primary mb-2">{{ icon("result") }} {{ t('result.explain_title') }}</h6>
   <p class="mb-2"><strong>{{ t('result.explain_what_means') }}</strong> {{ class_desc(pred_code) }}</p>
   <p class="mb-2 small text-muted">{{ t('result.explain_confidence', conf="%.2f"|format(conf_pct)) }}</p>
   <p class="mb-2 small text-muted">{{ t('result.explain_visuals', method=xai_disp) }}</p>

@@ -1,0 +1,27 @@
+{# Original custom SVG icons created for this site (not stock, not emoji).
+   Simple 24x24 line icons, stroke = currentColor. Usage:
+   {% from "icons.html" import icon %} {{ icon('brain', 'icon-lg') }} #}
+{% macro icon(name, cls='') -%}
+<svg class="site-icon {{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'brain' %}
+  <path d="M12 4v16"/><path d="M12 6c-1.2-1.6-3.4-2-5-.9C5.4 6.2 5 8.2 5.6 9.6 4.4 10.4 4 12 4.7 13.4c-.6 1.7.4 3.5 2.1 4 .3 1.7 1.8 2.8 3.5 2.5.7-.1 1.2-.5 1.7-1"/>
+  <path d="M12 6c1.2-1.6 3.4-2 5-.9 1.6 1.1 2 3.1 1.4 4.5 1.2.8 1.6 2.4.9 3.8.6 1.7-.4 3.5-2.1 4-.3 1.7-1.8 2.8-3.5 2.5-.7-.1-1.2-.5-1.7-1"/>
+  <circle cx="15.5" cy="10.5" r="1.6" fill="currentColor" stroke="none"/>
+{%- elif name == 'scan' %}
+  <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/>
+  <circle cx="12" cy="12" r="4.2"/><path d="M12 9.5v5M9.8 12h4.4"/>
+{%- elif name == 'upload' %}
+  <path d="M12 16V5"/><path d="m7 9.5 5-5 5 5"/><path d="M4 19h16"/>
+{%- elif name == 'result' %}
+  <rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="m9 13 2 2 4-4.5"/><path d="M9 7.5h6"/>
+{%- elif name == 'login' %}
+  <circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.8-3 2.8-4.5 5.5-4.5 1.2 0 2.3.3 3.2 1"/><path d="M15.5 15.5H21M18.5 12.8l2.7 2.7-2.7 2.7"/>
+{%- elif name == 'patient' %}
+  <circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/>
+{%- elif name == 'report' %}
+  <path d="M7 3.5h7L19 8v12.5H7z"/><path d="M14 3.5V8h5"/><path d="M9.5 13h5M9.5 16.5h5"/>
+{%- elif name == 'history' %}
+  <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3"/><path d="M4.5 17.5v-4h4"/><path d="M12 8v4l3 2"/>
+{%- endif %}
+</svg>
+{%- endmacro %}

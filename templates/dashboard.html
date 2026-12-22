@@ -3,6 +3,7 @@
 {% block page_heading %}{{ t('dash.heading') }}{% endblock %}
 
 {% block content %}
+{% from "icons.html" import icon %}
 <div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
   <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
   <span>{{ disclaimer }}</span>
@@ -16,7 +17,7 @@
           <div class="text-muted small fw-medium">{{ t('dash.kpi_patients') }}</div>
           <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.patients, 0) }}</div>
         </div>
-        <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
+        <div class="kpi-icon bg-primary bg-opacity-10 text-primary">{{ icon("patient") }}</div>
       </div>
     </div>
   </div>
@@ -27,7 +28,7 @@
           <div class="text-muted small fw-medium">{{ t('dash.kpi_mris') }}</div>
           <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.mris, 0) }}</div>
         </div>
-        <div class="kpi-icon bg-info bg-opacity-15 text-info"><i class="bi bi-file-earmark-medical-fill"></i></div>
+        <div class="kpi-icon bg-info bg-opacity-15 text-info">{{ icon("scan") }}</div>
       </div>
     </div>
   </div>
@@ -38,7 +39,7 @@
           <div class="text-muted small fw-medium">{{ t('dash.kpi_predictions') }}</div>
           <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.predictions, 0) }}</div>
         </div>
-        <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cpu-fill"></i></div>
+        <div class="kpi-icon bg-success bg-opacity-10 text-success">{{ icon("result") }}</div>
       </div>
     </div>
   </div>

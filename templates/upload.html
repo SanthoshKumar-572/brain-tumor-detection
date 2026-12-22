@@ -3,6 +3,7 @@
 {% block page_heading %}{{ t('upload.heading') }}{% endblock %}
 
 {% block content %}
+{% from "icons.html" import icon %}
 <div class="pipeline-stepper mb-4">
   <span class="pipeline-step active"><i class="bi bi-1-circle-fill"></i> {{ t('pipeline.upload') }}</span>
   <a class="pipeline-step" href="{{ url_for('preprocessing.index') }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
@@ -33,7 +34,7 @@
         <div class="mb-3">
           <label class="form-label fw-semibold small">{{ t('upload.file_label', max_mb=config.MAX_CONTENT_LENGTH_MB) }}</label>
           <div id="dropZone" class="dropzone-area" onclick="document.getElementById('mriFilesInput').click();">
-            <i class="bi bi-file-earmark-image fs-2 text-primary d-block mb-1"></i>
+            <span class="text-primary d-block mb-1">{{ icon("upload", "icon-xl") }}</span>
             <div class="fw-semibold small">{{ t('upload.drop_title') }}</div>
             <div class="text-muted" style="font-size:0.75rem;">{{ t('upload.drop_sub') }}</div>
             <input type="file" name="mri_files" id="mriFilesInput" class="form-control mt-2" accept=".jpg,.jpeg,.png" multiple required>
