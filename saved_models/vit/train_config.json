@@ -1,0 +1,7 @@
+{
+  "model_name": "vit",
+  "image_size": "128x128",
+  "epochs_stage1": 8,
+  "epochs_stage2": 0,
+  "hardware": "CPU"
+}

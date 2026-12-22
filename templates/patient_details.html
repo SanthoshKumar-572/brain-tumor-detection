@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.patients') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('patients.heading') }}{% endblock %}
+
+{% block content %}
+{% if selected_patient %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <a href="{{ url_for('patients.list_patients') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+    <i class="bi bi-arrow-left me-1"></i> {{ t('patients.back_all') }}
+  </a>
+  <a href="{{ url_for('history.index', patient_db_id=selected_patient.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+    <i class="bi bi-clock-history me-1"></i> {{ t('patients.view_history') }}
+  </a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="med-card p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-person-vcard"></i></span>
+        <div>
+          <h5 class="fw-bold text-dark mb-0 mono-text">{{ selected_patient.patient_id }}</h5>
+          <div class="small text-muted">{{ t('patients.demographics') }}</div>
+        </div>
+      </div>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          {{ form.full_name.label(class="form-label small fw-semibold") }}
+          {{ form.full_name(class="form-control") }}
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            {{ form.age.label(class="form-label small fw-semibold") }}
+            {{ form.age(class="form-control") }}
+          </div>
+          <div class="col-6">
+            {{ form.gender.label(class="form-label small fw-semibold") }}
+            {{ form.gender(class="form-select") }}
+          </div>
+        </div>
+        <div class="mb-2">
+          {{ form.phone.label(class="form-label small fw-semibold") }}
+          {{ form.phone(class="form-control") }}
+        </div>
+        <div class="mb-2">
+          {{ form.email.label(class="form-label small fw-semibold") }}
+          {{ form.email(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.clinical_notes.label(class="form-label small fw-semibold") }}
+          {{ form.clinical_notes(class="form-control", rows="3") }}
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          {{ form.submit(class="btn btn-primary rounded-3 px-4", value=t('patients.btn_update')) }}
+        </div>
+      </form>
+      <form method="POST" action="{{ url_for('patients.delete_patient', patient_db_id=selected_patient.id) }}" class="mt-3 pt-3 border-top" onsubmit="return confirm('{{ t('patients.confirm_delete') }}');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">{{ t('patients.btn_delete') }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="med-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-images text-primary me-2"></i>{{ t('patients.uploaded_mris', count=mris|length) }}</h6>
+        <a href="{{ url_for('upload.upload_mri') }}" class="btn btn-sm btn-primary rounded-pill px-3">{{ t('patients.btn_upload_mri') }}</a>
+      </div>
+      {% if mris %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>{{ t('patients.col_file') }}</th><th>{{ t('patients.col_dims') }}</th><th>{{ t('patients.col_quality') }}</th><th>{{ t('common.actions') }}</th></tr></thead>
+          <tbody>
+            {% for m in mris %}
+            <tr>
+              <td class="fw-medium">{{ m.original_filename }}</td>
+              <td class="mono-text small">{{ m.width }}x{{ m.height }}</td>
+              <td><span class="badge rounded-pill text-bg-{{ 'success' if m.quality_status == 'PASS' else ('warning' if m.quality_status == 'WARN' else 'danger') }}">{{ t('quality.status_' + m.quality_status) }}</span></td>
+              <td>
+                <a href="{{ url_for('preprocessing.index', mri_id=m.id) }}" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('common.preprocess') }}</a>
+                <a href="{{ url_for('prediction.index', mri_id=m.id) }}" class="btn btn-sm btn-outline-primary rounded-3">{{ t('common.classify') }}</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">{{ t('patients.no_mris') }}</p>
+      {% endif %}
+    </div>
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-cpu text-primary me-2"></i>{{ t('patients.preds_title', count=preds|length) }}</h6>
+      {% if preds %}
+      <ul class="list-group list-group-flush">
+        {% for pr in preds %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <div>
+            <strong>{{ class_label(pr.predicted_class) }}</strong>
+            <span class="badge text-bg-light border ms-1">{{ pr.model_name|upper }}</span>
+            <div class="small text-muted mono-text">{{ format_dt(pr.created_at) }}</div>
+          </div>
+          <span class="fw-semibold text-primary mono-text">{{ "%.2f"|format(pr.confidence|float * 100) }}%</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted mb-0">{{ t('patients.no_preds') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-person-plus text-primary me-2"></i>{{ t('patients.register_new') }}</h6>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-2">
+          {{ form.full_name.label(class="form-label small fw-semibold") }}
+          {{ form.full_name(class="form-control", placeholder=t('patients.placeholder_full_name')) }}
+          {% for e in form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            {{ form.age.label(class="form-label small fw-semibold") }}
+            {{ form.age(class="form-control", placeholder=t('patients.placeholder_age')) }}
+            {% for e in form.age.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-6">
+            {{ form.gender.label(class="form-label small fw-semibold") }}
+            {{ form.gender(class="form-select") }}
+          </div>
+        </div>
+        <div class="mb-2">
+          {{ form.phone.label(class="form-label small fw-semibold") }}
+          {{ form.phone(class="form-control", placeholder="+91 ...") }}
+        </div>
+        <div class="mb-2">
+          {{ form.email.label(class="form-label small fw-semibold") }}
+          {{ form.email(class="form-control", placeholder=t('auth.email_placeholder')) }}
+          {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.clinical_notes.label(class="form-label small fw-semibold") }}
+          {{ form.clinical_notes(class="form-control", rows="2", placeholder=t('patients.placeholder_notes')) }}
+        </div>
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-primary py-2 fw-semibold rounded-3") }}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="med-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-journal-medical text-primary me-2"></i>{{ t('patients.directory') }}</h6>
+        <form method="GET" class="d-flex gap-2">
+          <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="{{ t('patients.search_placeholder') }}">
+          <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">{{ t('common.search') }}</button>
+          {% if query %}
+          <a href="{{ url_for('patients.list_patients') }}" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('common.reset') }}</a>
+          {% endif %}
+        </form>
+      </div>
+      {% if patients %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t('patients.col_id') }}</th>
+              <th>{{ t('patients.col_name') }}</th>
+              <th>{{ t('patients.col_age_gender') }}</th>
+              <th>{{ t('patients.col_contact') }}</th>
+              <th>{{ t('common.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in patients %}
+            <tr>
+              <td class="fw-semibold text-primary mono-text">{{ p.patient_id }}</td>
+              <td class="fw-medium">{{ p.full_name }}</td>
+              <td>{{ p.age }} / {{ t('patients.gender_' + p.gender|lower) }}</td>
+              <td class="small text-muted">{{ p.phone or p.email or "—" }}</td>
+              <td>
+                <a href="{{ url_for('patients.patient_profile', patient_db_id=p.id) }}" class="btn btn-sm btn-outline-primary rounded-3">{{ t('common.profile') }}</a>
+                <a href="{{ url_for('history.index', patient_db_id=p.id) }}" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('common.history') }}</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-4 text-muted">{{ t('patients.none_found') }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

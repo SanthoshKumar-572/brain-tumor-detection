@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.history') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('hist.heading') }}{% endblock %}
+
+{% block content %}
+<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+  <span>{{ disclaimer }}</span>
+</div>
+
+<div class="med-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label small fw-semibold mb-1">{{ t('hist.select_patient') }}</label>
+      <select name="patient_db_id" class="form-select">
+        {% for p in patients %}
+        <option value="{{ p.id }}" {% if selected_patient and selected_patient.id == p.id %}selected{% endif %}>
+          {{ p.patient_id }} — {{ p.full_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">{{ t('hist.btn_view') }}</button>
+    </div>
+  </form>
+</div>
+
+{% if selected_patient %}
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="med-card p-4 h-100 border-top border-primary border-3">
+      <h6 class="fw-bold text-primary mb-2"><i class="bi bi-star-fill me-1"></i>{{ t('hist.current_pred') }}</h6>
+      {% if current_pred %}
+        <div class="mb-2"><strong>{{ t('hist.class_label') }}</strong> {{ class_label(current_pred.predicted_class) }} (<span class="mono-text">{{ "%.2f"|format(current_pred.confidence|float * 100) }}%</span> {{ t('common.model_confidence') }})</div>
+        <div class="small text-muted mb-2 mono-text">{{ t('common.model') }}: {{ current_pred.model_name|upper }} | {{ format_dt(current_pred.created_at) }}</div>
+        {% if current_seg and current_seg.has_valid_mask %}
+          <div class="small mb-2">{{ t('hist.seg_area') }} <strong class="mono-text">{{ current_seg.tumor_area_pixels }} px</strong></div>
+        {% endif %}
+        <div class="mri-preview-box">
+          <img src="{{ url_for('main.serve_prediction_gradcam', pred_id=current_pred.id) }}" alt="{{ t('hist.current_pred') }}">
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{{ t('hist.no_current') }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="med-card p-4 h-100 border-top border-secondary border-3">
+      <h6 class="fw-bold text-secondary mb-2"><i class="bi bi-clock-history me-1"></i>{{ t('hist.previous_pred') }}</h6>
+      {% if previous_pred %}
+        <div class="mb-2"><strong>{{ t('hist.class_label') }}</strong> {{ class_label(previous_pred.predicted_class) }} (<span class="mono-text">{{ "%.2f"|format(previous_pred.confidence|float * 100) }}%</span> {{ t('common.model_confidence') }})</div>
+        <div class="small text-muted mb-2 mono-text">{{ t('common.model') }}: {{ previous_pred.model_name|upper }} | {{ format_dt(previous_pred.created_at) }}</div>
+        {% if previous_seg and previous_seg.has_valid_mask %}
+          <div class="small mb-2">{{ t('hist.seg_area') }} <strong class="mono-text">{{ previous_seg.tumor_area_pixels }} px</strong></div>
+        {% endif %}
+        <div class="mri-preview-box">
+          <img src="{{ url_for('main.serve_prediction_gradcam', pred_id=previous_pred.id) }}" alt="{{ t('hist.previous_pred') }}">
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">{{ t('hist.no_previous') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="med-card p-4">
+  <h6 class="fw-bold text-dark mb-3"><i class="bi bi-list-ul text-primary me-2"></i>{{ t('hist.log_title', code=selected_patient.patient_id) }}</h6>
+  {% if history_rows %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>{{ t('hist.col_event') }}</th><th>{{ t('hist.col_summary') }}</th><th>{{ t('hist.col_file') }}</th><th>{{ t('common.timestamp') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history_rows %}
+        <tr>
+          <td><span class="badge rounded-pill text-bg-light border">{{ h.event_type }}</span></td>
+          <td>{{ h.summary }}</td>
+          <td class="small text-muted">{{ h.original_filename or "—" }}</td>
+          <td class="small text-muted mono-text">{{ format_dt(h.created_at) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">{{ t('hist.no_events') }}</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{
+  "model_name": "vit",
+  "display_name": "Small Vision Transformer (ViT)",
+  "model_type": "classification",
+  "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+  "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+  "image_size": "96x96",
+  "val_accuracy": 0.66,
+  "test_accuracy": 0.625,
+  "macro_precision": 0.6416,
+  "macro_recall": 0.625,
+  "macro_f1": 0.6194,
+  "ensemble_weight": 0.2604,
+  "training_time_sec": 64.14,
+  "per_class_metrics": {
+    "Glioma": {
+      "precision": 0.7931,
+      "recall": 0.46,
+      "f1": 0.5823,
+      "support": 100
+    },
+    "Meningioma": {
+      "precision": 0.4951,
+      "recall": 0.51,
+      "f1": 0.5025,
+      "support": 100
+    },
+    "No Tumor": {
+      "precision": 0.5897,
+      "recall": 0.69,
+      "f1": 0.6359,
+      "support": 100
+    },
+    "Pituitary Tumor": {
+      "precision": 0.6885,
+      "recall": 0.84,
+      "f1": 0.7568,
+      "support": 100
+    }
+  },
+  "confusion_matrix": [
+    [
+      46,
+      29,
+      15,
+      10
+    ],
+    [
+      6,
+      51,
+      26,
+      17
+    ],
+    [
+      4,
+      16,
+      69,
+      11
+    ],
+    [
+      2,
+      7,
+      7,
+      84
+    ]
+  ],
+  "confusion_matrix_path": "saved_models/vit/confusion_matrix.png",
+  "training_curves_path": "saved_models/vit/training_curves.png",
+  "evaluated_at": "2026-12-16T18:43:37"
+}

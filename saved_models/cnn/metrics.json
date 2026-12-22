@@ -1,0 +1,70 @@
+{
+  "model_name": "cnn",
+  "display_name": "Custom CNN",
+  "model_type": "classification",
+  "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+  "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+  "image_size": "128x128",
+  "val_accuracy": 0.25,
+  "test_accuracy": 0.25,
+  "macro_precision": 0.0625,
+  "macro_recall": 0.25,
+  "macro_f1": 0.1,
+  "ensemble_weight": 0.0986,
+  "training_time_sec": 82.9,
+  "per_class_metrics": {
+    "Glioma": {
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "support": 100
+    },
+    "Meningioma": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 100
+    },
+    "No Tumor": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 100
+    },
+    "Pituitary Tumor": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 100
+    }
+  },
+  "confusion_matrix": [
+    [
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      0,
+      0,
+      0
+    ]
+  ],
+  "confusion_matrix_path": "saved_models/cnn/confusion_matrix.png",
+  "training_curves_path": "saved_models/cnn/training_curves.png",
+  "evaluated_at": "2026-12-16T18:43:36"
+}

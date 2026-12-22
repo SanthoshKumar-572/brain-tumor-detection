@@ -1,0 +1,20 @@
+{
+  "class_to_idx": {
+    "Glioma": 0,
+    "Meningioma": 1,
+    "No Tumor": 2,
+    "Pituitary Tumor": 3
+  },
+  "idx_to_class": {
+    "0": "Glioma",
+    "1": "Meningioma",
+    "2": "No Tumor",
+    "3": "Pituitary Tumor"
+  },
+  "folder_to_class": {
+    "glioma": "Glioma",
+    "meningioma": "Meningioma",
+    "notumor": "No Tumor",
+    "pituitary": "Pituitary Tumor"
+  }
+}

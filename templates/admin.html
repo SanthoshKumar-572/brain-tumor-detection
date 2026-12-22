@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.admin') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('admin.heading') }}{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2"><div class="med-card kpi-card p-3"><div class="small text-muted">{{ t('admin.stat_users') }}</div><div class="fs-3 fw-bold text-primary mono-text">{{ format_num(stats.users, 0) }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="med-card kpi-card p-3"><div class="small text-muted">{{ t('admin.stat_patients') }}</div><div class="fs-3 fw-bold text-primary mono-text">{{ format_num(stats.patients, 0) }}</div></div></div>
+  <div class="col-6 col-md-2"><div class="med-card kpi-card p-3"><div class="small text-muted">{{ t('admin.stat_mris') }}</div><div class="fs-3 fw-bold text-primary mono-text">{{ format_num(stats.mris, 0) }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="med-card kpi-card p-3"><div class="small text-muted">{{ t('admin.stat_preds') }}</div><div class="fs-3 fw-bold text-primary mono-text">{{ format_num(stats.predictions, 0) }}</div></div></div>
+  <div class="col-12 col-md-3"><div class="med-card kpi-card p-3"><div class="small text-muted">{{ t('admin.stat_segs') }}</div><div class="fs-3 fw-bold text-primary mono-text">{{ format_num(stats.segmentations, 0) }}</div></div></div>
+</div>
+
+<div class="med-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h6 class="fw-bold text-dark mb-0"><i class="bi bi-people text-primary me-2"></i>{{ t('admin.users_title') }}</h6>
+    <form method="POST" action="{{ url_for('admin.sync_metrics') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3">{{ t('admin.btn_sync') }}</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>{{ t('patients.col_name') }}</th><th>{{ t('admin.col_email') }}</th><th>{{ t('admin.col_role') }}</th><th>{{ t('admin.col_verified') }}</th><th>{{ t('admin.col_status') }}</th><th>{{ t('admin.col_last_login') }}</th><th>{{ t('common.actions') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-medium">{{ u.full_name }}</td>
+          <td class="mono-text small">{{ u.email }}</td>
+          <td><span class="badge text-bg-light border text-uppercase">{{ u.role }}</span></td>
+          <td>{{ t('common.yes') if u.is_verified else t('common.no') }}</td>
+          <td><span class="badge rounded-pill text-bg-{{ 'success' if u.is_active else 'secondary' }}">{{ t('admin.status_active') if u.is_active else t('admin.status_disabled') }}</span></td>
+          <td class="small text-muted mono-text">{{ format_dt(u.last_login_at) if u.last_login_at else t('common.never') }}</td>
+          <td>
+            {% if u.id != current_user.id %}
+            <form method="POST" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-warning rounded-3">{{ t('admin.btn_disable') if u.is_active else t('admin.btn_enable') }}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="med-card p-4">
+  <h6 class="fw-bold text-dark mb-3"><i class="bi bi-activity text-primary me-2"></i>{{ t('admin.recent_preds') }}</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>{{ t('patients.col_id') }}</th><th>{{ t('admin.col_user') }}</th><th>{{ t('common.model') }}</th><th>{{ t('common.predicted_class') }}</th><th>{{ t('common.model_confidence') }}</th><th>{{ t('common.timestamp') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for pr in recent_predictions %}
+        <tr>
+          <td class="mono-text fw-semibold text-primary">{{ pr.patient_code }}</td>
+          <td class="small">{{ pr.requested_by_email }}</td>
+          <td><span class="badge text-bg-light border">{{ pr.model_name|upper }}</span></td>
+          <td>{{ class_label(pr.predicted_class) }}</td>
+          <td class="mono-text fw-semibold">{{ "%.2f"|format(pr.confidence|float * 100) }}%</td>
+          <td class="small text-muted mono-text">{{ format_dt(pr.created_at) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

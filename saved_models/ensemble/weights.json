@@ -1,0 +1,15 @@
+{
+  "demo_label": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+  "validation_accuracy": {
+    "cnn": 0.25,
+    "resnet50": 0.83,
+    "efficientnetb0": 0.795,
+    "vit": 0.66
+  },
+  "weights": {
+    "cnn": 0.098619,
+    "resnet50": 0.327416,
+    "efficientnetb0": 0.313609,
+    "vit": 0.260355
+  }
+}

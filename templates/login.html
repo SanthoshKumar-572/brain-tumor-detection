@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ t('auth.signin_btn') }} — {{ t('app.name') }}{% endblock %}
+{% block auth_content %}
+<div class="auth-shell row g-0 mx-auto">
+  <div class="col-lg-5 auth-hero d-none d-lg-flex">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <div class="brand-icon"><i class="bi bi-activity"></i></div>
+        <span class="fs-5 fw-bold">{{ t('app.name') }}</span>
+      </div>
+      <h3 class="fw-bold mb-3">{{ t('auth.hero_title') }}</h3>
+      <p class="opacity-75 small lh-base">{{ t('auth.hero_desc') }}</p>
+    </div>
+    <div class="small opacity-75 border-top border-light border-opacity-25 pt-3">
+      <i class="bi bi-info-circle me-1"></i>
+      {{ t('auth.hero_note') }}
+    </div>
+  </div>
+  <div class="col-lg-7 p-4 p-md-5 bg-white">
+    <div class="mb-4">
+      <h4 class="fw-bold text-dark mb-1">{{ t('auth.welcome_back') }}</h4>
+      <p class="text-muted small mb-0">{{ t('auth.signin_sub') }}</p>
+    </div>
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.email.label(class="form-label small fw-semibold") }}
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+          {{ form.email(class="form-control", placeholder=t('auth.email_placeholder')) }}
+        </div>
+        {% for err in form.email.errors %}
+          <div class="text-danger small mt-1">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.password.label(class="form-label small fw-semibold") }}
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+          {{ form.password(class="form-control", id="loginPassword", placeholder=t('auth.password_placeholder')) }}
+          <button class="btn btn-outline-secondary" type="button" onclick="const i=document.getElementById('loginPassword');i.type=i.type==='password'?'text':'password';">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        {% for err in form.password.errors %}
+          <div class="text-danger small mt-1">{{ err }}</div>
+        {% endfor %}
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+          {{ form.remember(class="form-check-input") }}
+          {{ form.remember.label(class="form-check-label small text-muted") }}
+        </div>
+        <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none fw-medium">{{ t('auth.forgot_link') }}</a>
+      </div>
+      <div class="d-grid mb-3">
+        {{ form.submit(class="btn btn-primary py-2 fw-semibold rounded-3") }}
+      </div>
+    </form>
+    <div class="text-center small text-muted pt-2 border-top">
+      {{ t('auth.new_user') }} <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-semibold">{{ t('auth.create_account_link') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

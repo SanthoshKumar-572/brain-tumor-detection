@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+{% block content %}
+<div class="med-card p-5 text-center my-4">
+  <h1 class="display-5 fw-bold text-primary">{{ code }}</h1>
+  <h4 class="mb-2">{{ title }}</h4>
+  <p class="text-muted mb-4">{{ message }}</p>
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">{{ t('err.return_dashboard') }}</a>
+</div>
+{% endblock %}
+{% block auth_content %}
+<div class="card auth-card bg-white p-4 text-center mx-auto" style="max-width:480px;">
+  <h1 class="display-6 fw-bold text-primary">{{ code }}</h1>
+  <h5 class="mb-2">{{ title }}</h5>
+  <p class="text-muted mb-3">{{ message }}</p>
+  <a href="{{ url_for('auth.login') }}" class="btn btn-primary">{{ t('err.go_signin') }}</a>
+</div>
+{% endblock %}

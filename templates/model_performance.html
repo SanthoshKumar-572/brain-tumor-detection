@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.model_performance') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('perf.heading') }}{% endblock %}
+
+{% block content %}
+<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+  <span>{{ t('perf.banner', disclaimer=disclaimer) }}</span>
+</div>
+
+{% if cls_models %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-bar-chart text-primary me-2"></i>{{ t('perf.chart_card') }}</h6>
+      <canvas id="modelComparisonChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-table text-primary me-2"></i>{{ t('perf.table_card') }}</h6>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t('common.model') }}</th>
+              <th>{{ t('perf.col_size') }}</th>
+              <th>{{ t('perf.col_acc') }}</th>
+              <th>{{ t('perf.col_prec') }}</th>
+              <th>{{ t('perf.col_rec') }}</th>
+              <th>{{ t('perf.col_f1') }}</th>
+              <th>{{ t('perf.col_weight') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in cls_models %}
+            <tr class="{% if m.model_type == 'ensemble' %}table-primary fw-semibold{% endif %}">
+              <td>{{ m.display_name }}</td>
+              <td class="mono-text small">{{ m.image_size }}</td>
+              <td class="mono-text">{{ "%.2f"|format((m.test_accuracy or 0)|float * 100) }}%</td>
+              <td class="mono-text">{{ "%.2f"|format((m.macro_precision or 0)|float * 100) }}%</td>
+              <td class="mono-text">{{ "%.2f"|format((m.macro_recall or 0)|float * 100) }}%</td>
+              <td class="mono-text">{{ "%.2f"|format((m.macro_f1 or 0)|float * 100) }}%</td>
+              <td class="mono-text">{{ "%.3f"|format(m.ensemble_weight|float) if m.ensemble_weight else "—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if seg_models %}
+<div class="med-card p-4 mb-4">
+  <h6 class="fw-bold text-dark mb-3"><i class="bi bi-layers text-primary me-2"></i>{{ t('perf.seg_card') }}</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>{{ t('common.model') }}</th><th>{{ t('perf.col_dataset') }}</th><th>{{ t('perf.col_size') }}</th><th>{{ t('perf.col_dice') }}</th><th>{{ t('perf.col_iou') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for s in seg_models %}
+        <tr>
+          <td class="fw-semibold">{{ s.display_name }}</td>
+          <td>{{ s.dataset_name }}</td>
+          <td class="mono-text">{{ s.image_size }}</td>
+          <td class="mono-text fw-semibold text-primary">{{ "%.4f"|format((s.dice_coefficient or 0)|float) }}</td>
+          <td class="mono-text fw-semibold text-primary">{{ "%.4f"|format((s.iou_score or 0)|float) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  {% for m in cls_models + seg_models %}
+  <div class="col-md-6">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3">{{ m.display_name }} — {{ t('perf.plots_suffix') }}</h6>
+      <div class="row g-2">
+        {% if m.confusion_matrix_path %}
+        <div class="col-6 text-center">
+          <div class="small text-muted mb-1">{{ t('perf.cm') }}</div>
+          <img src="{{ url_for('main.serve_model_artifact', model_name=m.model_name, filename='confusion_matrix.png') }}" class="img-fluid rounded-3 border" alt="{{ t('perf.cm') }}">
+        </div>
+        {% endif %}
+        {% if m.training_curves_path %}
+        <div class="col-6 text-center">
+          <div class="small text-muted mb-1">{{ t('perf.curves') }}</div>
+          <img src="{{ url_for('main.serve_model_artifact', model_name=m.model_name, filename='training_curves.png') }}" class="img-fluid rounded-3 border" alt="{{ t('perf.curves') }}">
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="med-card p-4 text-muted">{{ t('perf.empty') }}</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if cls_models %}
+<script>
+const labels = {{ cls_models | map(attribute='display_name') | list | tojson }};
+const accs = {{ cls_models | map(attribute='test_accuracy') | list | tojson }}.map(v => parseFloat((parseFloat(v || 0) * 100).toFixed(2)));
+const f1s = {{ cls_models | map(attribute='macro_f1') | list | tojson }}.map(v => parseFloat((parseFloat(v || 0) * 100).toFixed(2)));
+const accLabel = {{ chart_acc_label | tojson }};
+const f1Label = {{ chart_f1_label | tojson }};
+const chartTitle = {{ chart_title | tojson }};
+
+new Chart(document.getElementById("modelComparisonChart"), {
+  type: "bar",
+  data: {
+    labels: labels,
+    datasets: [
+      { label: accLabel, data: accs, borderRadius: 6, backgroundColor: "rgba(26, 109, 255, 0.88)" },
+      { label: f1Label, data: f1s, borderRadius: 6, backgroundColor: "rgba(14, 165, 233, 0.85)" }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { title: { display: true, text: chartTitle } },
+    scales: { y: { beginAtZero: true, max: 100 } }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

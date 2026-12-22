@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.prediction') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('pred.heading') }}{% endblock %}
+
+{% block content %}
+<div class="pipeline-stepper mb-3">
+  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
+  <a class="pipeline-step" href="{{ url_for('preprocessing.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
+  <span class="pipeline-step active"><i class="bi bi-3-circle-fill"></i> {{ t('pipeline.classify') }}</span>
+  <a class="pipeline-step" href="{{ url_for('segmentation.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+</div>
+
+<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+  <span>{{ disclaimer }}</span>
+</div>
+
+<div class="med-card p-4 mb-4">
+  <form method="POST" class="row g-3 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold">{{ t('pred.select_mri') }}</label>
+      <select name="mri_id" class="form-select" required>
+        {% for m in mris %}
+        <option value="{{ m.id }}" {% if selected_mri and selected_mri.id == m.id %}selected{% endif %}>
+          #{{ m.id }} — {{ m.patient_code }} ({{ m.patient_name }}) — {{ m.original_filename }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">{{ t('pred.select_model') }}</label>
+      <select name="model_name" class="form-select">
+        <option value="ensemble" {% if prediction and prediction.model_name == 'ensemble' %}selected{% endif %}>{{ t('pred.model_ensemble') }}</option>
+        {% for k in available_classifiers %}
+        <option value="{{ k }}" {% if prediction and prediction.model_name == k %}selected{% endif %}>{{ k|upper }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
+        <i class="bi bi-cpu me-1"></i> {{ t('pred.btn_run') }}
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if prediction and selected_mri %}
+{% set conf_pct = prediction.confidence|float * 100 %}
+{% set pred_code = normalize_class_code(prediction.predicted_class) %}
+{% set xai_disp = xai_label(prediction.explainability_method) %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="med-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small fw-semibold text-uppercase">{{ t('common.predicted_class') }} ({{ prediction.model_name|upper }})</span>
+        <span class="badge rounded-pill text-bg-light border mono-text">{{ t('pred.inference_ms', ms=prediction.inference_time_ms) }}</span>
+      </div>
+      <h2 class="fw-bold text-primary mb-2">{{ class_label(pred_code) }}</h2>
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="fw-semibold">{{ t('common.model_confidence') }}</span>
+          <span class="fw-bold mono-text text-primary">{{ "%.2f"|format(conf_pct) }}%</span>
+        </div>
+        <div class="progress" style="height:10px;">
+          <div class="progress-bar bg-primary" style="width: {{ '%.2f'|format(conf_pct) }}%"></div>
+        </div>
+        <div class="small text-muted mt-2">{{ t('pred.recorded') }} <span class="mono-text">{{ format_dt(prediction.created_at) }}</span></div>
+      </div>
+      <canvas id="classProbChart" height="205"></canvas>
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <a href="{{ url_for('segmentation.index', mri_id=selected_mri.id) }}" class="btn btn-outline-primary btn-sm rounded-3">
+          <i class="bi bi-layers me-1"></i> {{ t('pred.btn_run_seg') }}
+        </a>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline-secondary btn-sm rounded-3">
+          <i class="bi bi-file-earmark-pdf me-1"></i> {{ t('pred.btn_gen_pdf') }}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-eye text-primary me-2"></i>{{ t('pred.xai_title', method=xai_disp) }}</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="small fw-semibold text-muted mb-2">{{ t('pred.input_mri') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_mri_asset', mri_id=selected_mri.id, kind='preprocessed' if selected_mri.preprocessed_path else 'raw') }}" alt="{{ t('pred.input_mri') }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="small fw-semibold text-primary mb-2">{{ t('pred.xai_overlay', method=xai_disp) }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_prediction_gradcam', pred_id=prediction.id) }}" alt="{{ xai_disp }}">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Plain-Language Result Explanation Card -->
+<div class="med-card p-4 mb-4 border-start border-primary border-4 bg-white">
+  <h6 class="fw-bold text-primary mb-2"><i class="bi bi-chat-square-text-fill me-2"></i>{{ t('result.explain_title') }}</h6>
+  <p class="mb-2"><strong>{{ t('result.explain_what_means') }}</strong> {{ class_desc(pred_code) }}</p>
+  <p class="mb-2 small text-muted">{{ t('result.explain_confidence', conf="%.2f"|format(conf_pct)) }}</p>
+  <p class="mb-2 small text-muted">{{ t('result.explain_visuals', method=xai_disp) }}</p>
+  <div class="fw-bold text-dark small"><i class="bi bi-heart-pulse text-danger me-1"></i>{{ t('result.explain_consult') }}</div>
+</div>
+
+{% if individual_dict %}
+<div class="med-card p-4">
+  <h6 class="fw-bold text-dark mb-3"><i class="bi bi-diagram-2 text-primary me-2"></i>{{ t('pred.breakdown_title') }}</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>{{ t('common.model') }}</th><th>{{ t('pred.col_weight') }}</th><th>{{ t('common.predicted_class') }}</th><th>{{ t('common.model_confidence') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for mk, mv in individual_dict.items() %}
+        <tr>
+          <td class="fw-semibold">{{ mk|upper }}</td>
+          <td class="mono-text">{{ "%.3f"|format(mv.weight|float) }}</td>
+          <td><span class="badge text-bg-light border">{{ class_label(mv.class_code) }}</span></td>
+          <td class="mono-text fw-semibold">{{ "%.2f"|format(mv.confidence|float * 100) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if probs_chart_labels %}
+<script>
+const probLabels = {{ probs_chart_labels | tojson }};
+const probValues = {{ probs_chart_values | tojson }};
+const chartAxisLabel = {{ t('pred.chart_axis_x') | tojson }};
+const chartTitle = {{ t('pred.chart_title') | tojson }};
+new Chart(document.getElementById("classProbChart"), {
+  type: "bar",
+  data: {
+    labels: probLabels,
+    datasets: [{
+      label: chartAxisLabel,
+      data: probValues,
+      borderRadius: 6,
+      backgroundColor: ["#1a6dff", "#0ea5e9", "#64748b", "#10b981"]
+    }]
+  },
+  options: {
+    indexAxis: "y",
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: chartTitle }
+    },
+    scales: {
+      x: { beginAtZero: true, max: 100, title: { display: true, text: chartAxisLabel } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

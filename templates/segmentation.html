@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.segmentation') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('seg.heading') }}{% endblock %}
+
+{% block content %}
+<div class="pipeline-stepper mb-3">
+  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
+  <a class="pipeline-step" href="{{ url_for('preprocessing.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
+  <a class="pipeline-step" href="{{ url_for('prediction.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-3-circle"></i> {{ t('pipeline.classify') }}</a>
+  <span class="pipeline-step active"><i class="bi bi-4-circle-fill"></i> {{ t('pipeline.segment') }}</span>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+</div>
+
+<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+  <span>{{ disclaimer }} {{ t('seg.note') }}</span>
+</div>
+
+<div class="med-card p-4 mb-4">
+  <form method="POST" class="row g-3 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-8">
+      <label class="form-label small fw-semibold">{{ t('pred.select_mri') }}</label>
+      <select name="mri_id" class="form-select" required>
+        {% for m in mris %}
+        <option value="{{ m.id }}" {% if selected_mri and selected_mri.id == m.id %}selected{% endif %}>
+          #{{ m.id }} — {{ m.patient_code }} ({{ m.patient_name }}) — {{ m.original_filename }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3" {% if not unet_available %}disabled{% endif %}>
+        <i class="bi bi-layers me-1"></i> {{ t('seg.btn_run') }}
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if selected_mri %}
+{% set xai_disp = xai_label(latest_pred.explainability_method) if latest_pred else t('xai.gradcam') %}
+<div class="med-card p-4 mb-4">
+  {% if seg %}
+    {% if seg.has_valid_mask %}
+      <div class="alert alert-success border-0 shadow-sm mb-4">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <strong>{{ t('seg.valid_msg', pixels=seg.tumor_area_pixels, pct="%.2f"|format(seg.tumor_area_percent|float)) }}</strong>
+        | {{ t('seg.area_label', pixels=seg.tumor_area_pixels, pct="%.2f"|format(seg.tumor_area_percent|float)) }}
+      </div>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+          <div class="small fw-semibold text-muted mb-2">{{ t('seg.step1') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_mri_asset', mri_id=selected_mri.id, kind='raw') }}" alt="{{ t('seg.step1') }}">
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="small fw-semibold text-muted mb-2">{{ t('seg.step2') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_segmentation_asset', seg_id=seg.id, kind='mask') }}" alt="{{ t('seg.step2') }}">
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="small fw-semibold text-primary mb-2">{{ t('seg.step3') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_segmentation_asset', seg_id=seg.id, kind='overlay') }}" alt="{{ t('seg.step3') }}">
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="small fw-semibold text-primary mb-2">{{ t('seg.step4', method=xai_disp) }}</div>
+          <div class="mri-preview-box">
+            {% if latest_pred and latest_pred.gradcam_path %}
+              <img src="{{ url_for('main.serve_prediction_gradcam', pred_id=latest_pred.id) }}" alt="{{ xai_disp }}">
+            {% else %}
+              <div class="text-light py-5 small opacity-75">{{ t('seg.need_gradcam') }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-warning border-0 shadow-sm mb-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>{{ t('seg.no_valid_mask') }}</strong>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="small fw-semibold text-muted mb-2">{{ t('prep.orig_mri') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_mri_asset', mri_id=selected_mri.id, kind='raw') }}" alt="{{ t('prep.orig_mri') }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="small fw-semibold text-muted mb-2">{{ t('seg.latest_context') }}</div>
+          <div class="p-3 border rounded-3 bg-light">
+            {% if latest_pred %}
+              <div class="mb-1"><strong>{{ t('common.predicted_class') }}:</strong> {{ class_label(latest_pred.predicted_class) }}</div>
+              <div><strong>{{ t('common.model_confidence') }}:</strong> <span class="mono-text">{{ "%.2f"|format(latest_pred.confidence|float * 100) }}%</span></div>
+            {% else %}
+              <div class="text-muted">{{ t('seg.no_pred_yet') }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-layers fs-1 d-block mb-2 opacity-50"></i>
+      {{ t('seg.empty_hint') }}
+    </div>
+  {% endif %}
+</div>
+
+{% if latest_pred %}
+{% set pcode = normalize_class_code(latest_pred.predicted_class) %}
+<div class="med-card p-4 border-start border-primary border-4 bg-white">
+  <h6 class="fw-bold text-primary mb-2"><i class="bi bi-chat-square-text-fill me-2"></i>{{ t('result.explain_title') }}</h6>
+  <p class="mb-2"><strong>{{ t('result.explain_what_means') }}</strong> {{ class_desc(pcode) }}</p>
+  <p class="mb-2 small text-muted">{{ t('result.explain_confidence', conf="%.2f"|format(latest_pred.confidence|float * 100)) }}</p>
+  <p class="mb-2 small text-muted">{{ t('result.explain_visuals', method=xai_disp) }}</p>
+  <div class="fw-bold text-dark small"><i class="bi bi-heart-pulse text-danger me-1"></i>{{ t('result.explain_consult') }}</div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

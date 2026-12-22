@@ -1,0 +1,356 @@
+{
+  "demo_label": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+  "device": "CPU (Intel64 Family 6 Model 154 Stepping 4, GenuineIntel)",
+  "results": [
+    {
+      "model_name": "cnn",
+      "display_name": "Custom CNN",
+      "model_type": "classification",
+      "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+      "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+      "image_size": "128x128",
+      "val_accuracy": 0.25,
+      "test_accuracy": 0.25,
+      "macro_precision": 0.0625,
+      "macro_recall": 0.25,
+      "macro_f1": 0.1,
+      "ensemble_weight": 0.0986,
+      "training_time_sec": 82.9,
+      "per_class_metrics": {
+        "Glioma": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "support": 100
+        },
+        "Meningioma": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "No Tumor": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        },
+        "Pituitary Tumor": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 100
+        }
+      },
+      "confusion_matrix": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0,
+          0
+        ]
+      ],
+      "confusion_matrix_path": "saved_models/cnn/confusion_matrix.png",
+      "training_curves_path": "saved_models/cnn/training_curves.png",
+      "evaluated_at": "2026-12-16T18:43:36"
+    },
+    {
+      "model_name": "resnet50",
+      "display_name": "ResNet50 (Frozen ImageNet)",
+      "model_type": "classification",
+      "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+      "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+      "image_size": "128x128",
+      "val_accuracy": 0.83,
+      "test_accuracy": 0.81,
+      "macro_precision": 0.8255,
+      "macro_recall": 0.81,
+      "macro_f1": 0.8047,
+      "ensemble_weight": 0.3274,
+      "training_time_sec": 307.1,
+      "per_class_metrics": {
+        "Glioma": {
+          "precision": 0.9041,
+          "recall": 0.66,
+          "f1": 0.763,
+          "support": 100
+        },
+        "Meningioma": {
+          "precision": 0.7654,
+          "recall": 0.62,
+          "f1": 0.6851,
+          "support": 100
+        },
+        "No Tumor": {
+          "precision": 0.9423,
+          "recall": 0.98,
+          "f1": 0.9608,
+          "support": 100
+        },
+        "Pituitary Tumor": {
+          "precision": 0.6901,
+          "recall": 0.98,
+          "f1": 0.8099,
+          "support": 100
+        }
+      },
+      "confusion_matrix": [
+        [
+          66,
+          16,
+          3,
+          15
+        ],
+        [
+          6,
+          62,
+          3,
+          29
+        ],
+        [
+          0,
+          2,
+          98,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          98
+        ]
+      ],
+      "confusion_matrix_path": "saved_models/resnet50/confusion_matrix.png",
+      "training_curves_path": "saved_models/resnet50/training_curves.png",
+      "evaluated_at": "2026-12-16T18:43:36"
+    },
+    {
+      "model_name": "efficientnetb0",
+      "display_name": "EfficientNetB0 (Frozen ImageNet)",
+      "model_type": "classification",
+      "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+      "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+      "image_size": "128x128",
+      "val_accuracy": 0.795,
+      "test_accuracy": 0.78,
+      "macro_precision": 0.8083,
+      "macro_recall": 0.78,
+      "macro_f1": 0.7608,
+      "ensemble_weight": 0.3136,
+      "training_time_sec": 127.14,
+      "per_class_metrics": {
+        "Glioma": {
+          "precision": 0.9545,
+          "recall": 0.42,
+          "f1": 0.5833,
+          "support": 100
+        },
+        "Meningioma": {
+          "precision": 0.7526,
+          "recall": 0.73,
+          "f1": 0.7411,
+          "support": 100
+        },
+        "No Tumor": {
+          "precision": 0.813,
+          "recall": 1.0,
+          "f1": 0.8969,
+          "support": 100
+        },
+        "Pituitary Tumor": {
+          "precision": 0.7132,
+          "recall": 0.97,
+          "f1": 0.822,
+          "support": 100
+        }
+      },
+      "confusion_matrix": [
+        [
+          42,
+          22,
+          14,
+          22
+        ],
+        [
+          2,
+          73,
+          8,
+          17
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          97
+        ]
+      ],
+      "confusion_matrix_path": "saved_models/efficientnetb0/confusion_matrix.png",
+      "training_curves_path": "saved_models/efficientnetb0/training_curves.png",
+      "evaluated_at": "2026-12-16T18:43:37"
+    },
+    {
+      "model_name": "vit",
+      "display_name": "Small Vision Transformer (ViT)",
+      "model_type": "classification",
+      "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+      "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+      "image_size": "96x96",
+      "val_accuracy": 0.66,
+      "test_accuracy": 0.625,
+      "macro_precision": 0.6416,
+      "macro_recall": 0.625,
+      "macro_f1": 0.6194,
+      "ensemble_weight": 0.2604,
+      "training_time_sec": 64.14,
+      "per_class_metrics": {
+        "Glioma": {
+          "precision": 0.7931,
+          "recall": 0.46,
+          "f1": 0.5823,
+          "support": 100
+        },
+        "Meningioma": {
+          "precision": 0.4951,
+          "recall": 0.51,
+          "f1": 0.5025,
+          "support": 100
+        },
+        "No Tumor": {
+          "precision": 0.5897,
+          "recall": 0.69,
+          "f1": 0.6359,
+          "support": 100
+        },
+        "Pituitary Tumor": {
+          "precision": 0.6885,
+          "recall": 0.84,
+          "f1": 0.7568,
+          "support": 100
+        }
+      },
+      "confusion_matrix": [
+        [
+          46,
+          29,
+          15,
+          10
+        ],
+        [
+          6,
+          51,
+          26,
+          17
+        ],
+        [
+          4,
+          16,
+          69,
+          11
+        ],
+        [
+          2,
+          7,
+          7,
+          84
+        ]
+      ],
+      "confusion_matrix_path": "saved_models/vit/confusion_matrix.png",
+      "training_curves_path": "saved_models/vit/training_curves.png",
+      "evaluated_at": "2026-12-16T18:43:37"
+    },
+    {
+      "model_name": "ensemble",
+      "display_name": "Weighted Soft-Voting Ensemble",
+      "model_type": "ensemble",
+      "training_mode": "Demo-scale training: 2,000 images, 128px, 5 epochs max",
+      "dataset_name": "Nickparvar Brain Tumor MRI (Demo Split: 2000 Train / 400 Val / 400 Held-Out Test)",
+      "image_size": "128x128 (ViT 96x96)",
+      "val_accuracy": null,
+      "test_accuracy": 0.8375,
+      "macro_precision": 0.8504,
+      "macro_recall": 0.8375,
+      "macro_f1": 0.8309,
+      "ensemble_weight": 1.0,
+      "training_time_sec": 581.27,
+      "per_class_metrics": {
+        "Glioma": {
+          "precision": 0.9412,
+          "recall": 0.64,
+          "f1": 0.7619,
+          "support": 100
+        },
+        "Meningioma": {
+          "precision": 0.8276,
+          "recall": 0.72,
+          "f1": 0.7701,
+          "support": 100
+        },
+        "No Tumor": {
+          "precision": 0.8772,
+          "recall": 1.0,
+          "f1": 0.9346,
+          "support": 100
+        },
+        "Pituitary Tumor": {
+          "precision": 0.7557,
+          "recall": 0.99,
+          "f1": 0.8571,
+          "support": 100
+        }
+      },
+      "confusion_matrix": [
+        [
+          64,
+          14,
+          7,
+          15
+        ],
+        [
+          4,
+          72,
+          7,
+          17
+        ],
+        [
+          0,
+          0,
+          100,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          99
+        ]
+      ],
+      "confusion_matrix_path": "saved_models/ensemble/confusion_matrix.png",
+      "training_curves_path": null,
+      "evaluated_at": "2026-12-16T18:43:37"
+    }
+  ]
+}

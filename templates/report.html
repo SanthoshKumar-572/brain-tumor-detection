@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.reports') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('rep.heading') }}{% endblock %}
+
+{% block content %}
+<div class="pipeline-stepper mb-3">
+  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
+  <a class="pipeline-step" href="{{ url_for('preprocessing.index') }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
+  <a class="pipeline-step" href="{{ url_for('prediction.index') }}"><i class="bi bi-3-circle"></i> {{ t('pipeline.classify') }}</a>
+  <a class="pipeline-step" href="{{ url_for('segmentation.index') }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
+  <span class="pipeline-step active"><i class="bi bi-5-circle-fill"></i> {{ t('pipeline.report') }}</span>
+</div>
+
+<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
+  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+  <span>{{ disclaimer }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-file-earmark-pdf text-primary me-2"></i>{{ t('rep.card_generate') }}</h6>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t('pred.select_mri') }}</label>
+          <select name="mri_id" class="form-select" required>
+            {% for m in mris %}
+            <option value="{{ m.id }}">#{{ m.id }} — {{ m.patient_code }} ({{ m.patient_name }}) — {{ m.original_filename }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary py-2 fw-semibold rounded-3" {% if not mris %}disabled{% endif %}>
+            <i class="bi bi-file-earmark-pdf me-1"></i> {{ t('rep.btn_generate') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-archive text-primary me-2"></i>{{ t('rep.card_previous') }}</h6>
+      {% if generated_reports %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>{{ t('common.patient') }}</th><th>{{ t('hist.col_summary') }}</th><th>{{ t('rep.col_created') }}</th><th>{{ t('rep.col_download') }}</th></tr>
+          </thead>
+          <tbody>
+            {% for r in generated_reports %}
+            <tr>
+              <td><span class="fw-semibold mono-text text-primary">{{ r.patient_code }}</span> — {{ r.patient_name }}</td>
+              <td class="small">{{ r.summary }}</td>
+              <td class="small text-muted mono-text">{{ format_dt(r.created_at) }}</td>
+              <td>
+                <a href="{{ url_for('reports.download_report', history_id=r.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                  <i class="bi bi-download me-1"></i>{{ t('rep.btn_pdf') }}
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">{{ t('rep.none') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

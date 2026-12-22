@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.upload') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('upload.heading') }}{% endblock %}
+
+{% block content %}
+<div class="pipeline-stepper mb-4">
+  <span class="pipeline-step active"><i class="bi bi-1-circle-fill"></i> {{ t('pipeline.upload') }}</span>
+  <a class="pipeline-step" href="{{ url_for('preprocessing.index') }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
+  <a class="pipeline-step" href="{{ url_for('prediction.index') }}"><i class="bi bi-3-circle"></i> {{ t('pipeline.classify') }}</a>
+  <a class="pipeline-step" href="{{ url_for('segmentation.index') }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-cloud-arrow-up text-primary me-2"></i>{{ t('upload.title') }}</h6>
+      <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ t('upload.select_patient') }}</label>
+          <select name="patient_db_id" class="form-select" required>
+            <option value="">{{ t('upload.choose_patient') }}</option>
+            {% for p in patients %}
+            <option value="{{ p.id }}">{{ p.patient_id }} — {{ p.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ t('upload.scan_date') }}</label>
+          <input type="date" name="scan_date" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ t('upload.file_label', max_mb=config.MAX_CONTENT_LENGTH_MB) }}</label>
+          <div id="dropZone" class="dropzone-area" onclick="document.getElementById('mriFilesInput').click();">
+            <i class="bi bi-file-earmark-image fs-2 text-primary d-block mb-1"></i>
+            <div class="fw-semibold small">{{ t('upload.drop_title') }}</div>
+            <div class="text-muted" style="font-size:0.75rem;">{{ t('upload.drop_sub') }}</div>
+            <input type="file" name="mri_files" id="mriFilesInput" class="form-control mt-2" accept=".jpg,.jpeg,.png" multiple required>
+          </div>
+        </div>
+        <div id="clientPreviewGrid" class="row g-2 mb-3"></div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary py-2 fw-semibold rounded-3">
+            <i class="bi bi-cloud-upload me-1"></i> {{ t('upload.btn_submit') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="med-card p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clipboard2-check text-primary me-2"></i>{{ t('upload.history_title') }}</h6>
+      {% if uploads %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>{{ t('upload.col_preview') }}</th>
+              <th>{{ t('upload.col_patient_file') }}</th>
+              <th>{{ t('upload.col_quality_metrics') }}</th>
+              <th>{{ t('common.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in uploads %}
+            <tr>
+              <td>
+                <img src="{{ url_for('main.serve_mri_asset', mri_id=u.id, kind='raw') }}" alt="MRI" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #d5e1f0;">
+              </td>
+              <td>
+                <div class="fw-semibold"><span class="mono-text text-primary">{{ u.patient_code }}</span> — {{ u.patient_name }}</div>
+                <div class="small text-muted">{{ u.original_filename }} <span class="mono-text">({{ u.width }}x{{ u.height }})</span></div>
+              </td>
+              <td>
+                <span class="badge rounded-pill text-bg-{{ 'success' if u.quality_status == 'PASS' else ('warning' if u.quality_status == 'WARN' else 'danger') }}">{{ t('quality.status_' + u.quality_status) }}</span>
+                <div class="small text-muted mono-text mt-1">{{ t('upload.blur_bright', blur="%.1f"|format(u.blur_score or 0), bright="%.1f"|format(u.brightness_score or 0)) }}</div>
+                <div class="small text-muted" style="font-size:0.75rem;">{{ u.translated_notes }}</div>
+              </td>
+              <td>
+                <div class="d-flex flex-column gap-1">
+                  <a href="{{ url_for('preprocessing.index', mri_id=u.id) }}" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('common.preprocess') }}</a>
+                  <a href="{{ url_for('prediction.index', mri_id=u.id) }}" class="btn btn-sm btn-outline-primary rounded-3">{{ t('common.classify') }}</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-cloud-slash fs-1 d-block mb-2 opacity-50"></i>
+        {{ t('upload.none') }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const inputEl = document.getElementById("mriFilesInput");
+const gridEl = document.getElementById("clientPreviewGrid");
+const dropZone = document.getElementById("dropZone");
+
+function renderPreviews(files) {
+  gridEl.innerHTML = "";
+  Array.from(files).forEach((file) => {
+    const col = document.createElement("div");
+    col.className = "col-4 text-center";
+    const img = document.createElement("img");
+    img.className = "img-fluid rounded border";
+    img.style.maxHeight = "86px";
+    img.src = URL.createObjectURL(file);
+    const lbl = document.createElement("div");
+    lbl.className = "text-truncate text-muted mt-1";
+    lbl.style.fontSize = "0.7rem";
+    lbl.textContent = file.name;
+    col.appendChild(img);
+    col.appendChild(lbl);
+    gridEl.appendChild(col);
+  });
+}
+
+if (inputEl && gridEl) {
+  inputEl.addEventListener("change", () => renderPreviews(inputEl.files));
+}
+if (dropZone && inputEl) {
+  ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add("drag-over"); }));
+  ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove("drag-over"); }));
+  dropZone.addEventListener("drop", (e) => {
+    if (e.dataTransfer.files.length) {
+      inputEl.files = e.dataTransfer.files;
+      renderPreviews(inputEl.files);
+    }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+dataset/
+uploads/
+logs/
+*.db
+saved_models/**/epoch_*.keras
+saved_models/resnet50/best_model.keras
+.venv/

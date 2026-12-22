@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.preprocessing') }} — {{ t('app.name') }}{% endblock %}
+{% block page_heading %}{{ t('prep.heading') }}{% endblock %}
+
+{% block content %}
+<div class="pipeline-stepper mb-4">
+  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
+  <span class="pipeline-step active"><i class="bi bi-2-circle-fill"></i> {{ t('pipeline.preprocess') }}</span>
+  <a class="pipeline-step" href="{{ url_for('prediction.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-3-circle"></i> {{ t('pipeline.classify') }}</a>
+  <a class="pipeline-step" href="{{ url_for('segmentation.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+</div>
+
+<div class="med-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label small fw-semibold mb-1">{{ t('prep.active_scan') }}</label>
+      <select name="mri_id" class="form-select">
+        {% for m in mris %}
+        <option value="{{ m.id }}" {% if selected_mri and selected_mri.id == m.id %}selected{% endif %}>
+          #{{ m.id }} — {{ m.patient_code }} ({{ m.patient_name }}) — {{ m.original_filename }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">{{ t('prep.load_scan') }}</button>
+    </div>
+  </form>
+</div>
+
+{% if selected_mri %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-sliders2 text-primary me-2"></i>{{ t('prep.controls_title') }}</h6>
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="mri_id" value="{{ selected_mri.id }}">
+        <input type="hidden" name="action" value="preprocess">
+        <div class="p-3 bg-light rounded-3 mb-3">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" name="apply_denoise" id="denoiseSwitch" checked>
+            <label class="form-check-label small fw-medium" for="denoiseSwitch">{{ t('prep.denoise') }}</label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" name="apply_clahe" id="claheSwitch" checked>
+            <label class="form-check-label small fw-medium" for="claheSwitch">{{ t('prep.clahe') }}</label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t('prep.brightness') }}</label>
+          <input type="number" name="brightness_delta" class="form-control" value="0" min="-80" max="80">
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary py-2 fw-semibold rounded-3">{{ t('prep.btn_apply') }}</button>
+          <a href="{{ url_for('prediction.index', mri_id=selected_mri.id) }}" class="btn btn-outline-primary rounded-3">{{ t('prep.btn_to_classify') }} <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </form>
+      {% if prep_stats %}
+      <hr>
+      <div class="small text-muted mono-text">
+        <div><strong>{{ t('prep.stat_orig') }}</strong> {{ prep_stats.original_size }}</div>
+        <div><strong>{{ t('prep.stat_norm') }}</strong> {{ prep_stats.processed_size }}</div>
+        <div><strong>{{ t('prep.stat_mean_std') }}</strong> {{ prep_stats.mean_intensity }} / {{ prep_stats.std_intensity }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="med-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-columns-gap text-primary me-2"></i>{{ t('prep.compare_title') }}</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="small fw-semibold text-muted mb-2">{{ t('prep.orig_mri') }}</div>
+          <div class="mri-preview-box">
+            <img src="{{ url_for('main.serve_mri_asset', mri_id=selected_mri.id, kind='raw') }}" alt="{{ t('prep.orig_mri') }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="small fw-semibold text-primary mb-2">{{ t('prep.prep_mri') }}</div>
+          <div class="mri-preview-box">
+            {% if selected_mri.preprocessed_path %}
+              <img src="{{ url_for('main.serve_mri_asset', mri_id=selected_mri.id, kind='preprocessed') }}" alt="{{ t('prep.prep_mri') }}">
+            {% else %}
+              <div class="text-light py-5 small opacity-75">{{ t('prep.prep_empty') }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="med-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h6 class="fw-bold text-dark mb-0">{{ t('prep.aug_title') }} <span class="badge text-bg-warning ms-1">{{ t('prep.aug_badge') }}</span></h6>
+      <div class="small text-muted">{{ t('prep.aug_sub') }}</div>
+    </div>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="mri_id" value="{{ selected_mri.id }}">
+      <input type="hidden" name="action" value="augment_preview">
+      <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3">{{ t('prep.btn_aug') }}</button>
+    </form>
+  </div>
+  {% if aug_previews %}
+  <div class="row g-3">
+    {% for item in aug_previews %}
+    <div class="col-6 col-md-2 text-center">
+      <div class="mri-preview-box p-2 mb-1">
+        <img src="{{ item.data_uri }}" class="img-fluid rounded" alt="Augmentation {{ item.index }}">
+      </div>
+      <div class="small text-muted" style="font-size:0.73rem;">{{ item.description }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted small mb-0">{{ t('prep.aug_hint') }}</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="med-card p-4 text-muted">{{ t('prep.none') }}</div>
+{% endif %}
+{% endblock %}
