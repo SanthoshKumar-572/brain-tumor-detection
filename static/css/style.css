@@ -182,3 +182,18 @@ body { background: linear-gradient(180deg, #eef6f5 0%, #f7f7f5 220px); }
 .site-icon.icon-lg { width: 1.5em; height: 1.5em; }
 .site-icon.icon-xl { width: 2.4em; height: 2.4em; }
 .brand-icon .site-icon { width: 22px; height: 22px; }
+
+/* ---- Logout: always clear and visible ---- */
+.btn-logout {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  background: #dc2626; color: #fff !important; border: 1px solid #dc2626;
+  font-weight: 700; font-size: 0.92rem; padding: 0.55rem 1rem; border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(220,38,38,.25); white-space: nowrap;
+}
+.btn-logout:hover, .btn-logout:focus { background: #b91c1c; border-color: #b91c1c; color: #fff !important; }
+.btn-logout .site-icon { width: 1.15em; height: 1.15em; }
+.btn-logout-top { padding: 0.45rem 0.95rem; }
+@media (max-width: 575.98px) {
+  .btn-logout-top { padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+  .topbar h5 { font-size: 0.95rem; }
+}

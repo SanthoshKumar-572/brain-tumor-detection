@@ -6,7 +6,6 @@
   "app.badge_research": "Academic Research Prototype",
   "app.disclaimer": "This system is a research prototype for academic purposes and does not replace professional medical diagnosis.",
   "app.language": "Language",
-
   "nav.section_clinical": "Clinical Workspace",
   "nav.section_imaging": "Imaging & Deep Learning",
   "nav.section_records": "Records & Audit",
@@ -21,15 +20,13 @@
   "nav.history": "Patient History",
   "nav.reports": "PDF Reports",
   "nav.admin": "Admin Console",
-  "nav.sign_out": "Sign Out",
+  "nav.sign_out": "Logout",
   "nav.menu": "Menu",
-
   "pipeline.upload": "Upload & Quality Check",
   "pipeline.preprocess": "Preprocessing",
   "pipeline.classify": "Classification & XAI",
   "pipeline.segment": "Segmentation",
   "pipeline.report": "PDF Report",
-
   "auth.hero_title": "Explainable Brain MRI Analysis",
   "auth.hero_desc": "Academic deep learning platform integrating Custom CNN, ResNet50, EfficientNetB0, Vision Transformer (ViT), weighted soft-voting ensemble, Grad-CAM / Attention Rollout, and U-Net tumor segmentation.",
   "auth.hero_note": "Research prototype only. Does not replace professional medical diagnosis.",
@@ -69,12 +66,10 @@
   "auth.new_password_label": "New Password",
   "auth.confirm_new_password_label": "Confirm New Password",
   "auth.reset_btn": "Reset Password",
-
   "val.password_complexity": "Password must be at least 8 characters and include uppercase, lowercase, and a digit.",
   "val.passwords_match": "Passwords must match.",
   "val.required": "This field is required.",
   "val.invalid_email": "Please enter a valid email address.",
-
   "flash.login_required": "Please sign in to access this page.",
   "flash.session_expired": "Your session expired due to inactivity. Please sign in again.",
   "flash.email_exists": "An account with this email already exists.",
@@ -95,12 +90,10 @@
   "flash.reset_success": "Password updated successfully. Please sign in.",
   "flash.lang_updated": "Language changed to {language}.",
   "flash.lang_invalid": "Unsupported language selection.",
-
   "email.verify_subject": "Verify Your Brain Tumor Research Account",
   "email.verify_body": "Hello {name},\n\nPlease verify your email address by opening this link:\n{url}\n\nThis link expires in 1 hour.\n\n— NeuroScan AI Research Team",
   "email.reset_subject": "Password Reset — NeuroScan AI Research System",
   "email.reset_body": "Hello {name},\n\nReset your password using the link below:\n{url}\n\nThis link expires in 1 hour.\n\n— NeuroScan AI Research Team",
-
   "dash.heading": "Clinical Research Dashboard",
   "dash.kpi_patients": "Registered Patients",
   "dash.kpi_mris": "Uploaded MRIs",
@@ -118,7 +111,6 @@
   "dash.recent_preds": "Recent Classification Predictions",
   "dash.view_metrics": "View Model Metrics",
   "dash.no_preds": "No classifications recorded yet. Register a patient and upload an MRI scan to begin.",
-
   "common.patient": "Patient",
   "common.model": "Model",
   "common.predicted_class": "Predicted Class",
@@ -136,7 +128,6 @@
   "common.never": "Never",
   "common.none_recorded": "None recorded",
   "common.na": "N/A",
-
   "patients.heading": "Patient Management",
   "patients.back_all": "Back to All Patients",
   "patients.view_history": "View Longitudinal History",
@@ -176,7 +167,6 @@
   "patients.flash_created": "Patient registered with ID {code}.",
   "patients.flash_updated": "Patient profile updated.",
   "patients.flash_deleted": "Deleted patient {code} and associated records.",
-
   "upload.heading": "MRI Upload & Quality Verification",
   "upload.title": "Upload MRI Scans (Multi-File)",
   "upload.select_patient": "Select Patient",
@@ -200,7 +190,6 @@
   "upload.err_too_large": "File exceeds maximum allowed size ({max_mb} MB).",
   "upload.err_corrupt": "Invalid or corrupted image content (failed Pillow verification).",
   "upload.err_format": "Image content format '{fmt}' is not permitted; upload PNG or JPEG.",
-
   "quality.status_PASS": "PASS",
   "quality.status_WARN": "WARN",
   "quality.status_FAIL": "FAIL",
@@ -210,7 +199,6 @@
   "quality.note_blur": "Possible blur detected (Laplacian variance={score} < 35)",
   "quality.note_dark": "Very dark image (mean brightness={score} < 18)",
   "quality.note_bright": "Overexposed image (mean brightness={score} > 235)",
-
   "prep.heading": "MRI Preprocessing & Augmentation Preview",
   "prep.active_scan": "Active MRI Scan",
   "prep.load_scan": "Load Scan",
@@ -235,7 +223,6 @@
   "prep.none": "No uploaded MRI scans found. Please upload an MRI first.",
   "prep.flash_done": "Preprocessing complete. Before/after comparison updated.",
   "prep.flash_aug": "Generated training-only augmentation preview (not saved to inference).",
-
   "pred.heading": "Brain Tumor Classification & Explainability",
   "pred.select_mri": "Select MRI Scan",
   "pred.select_model": "Model / Ensemble",
@@ -255,10 +242,8 @@
   "pred.flash_done": "Classification completed ({model}): {cls} ({conf}% model confidence).",
   "pred.err_no_mri": "Please upload or select an MRI image first.",
   "pred.err_failed": "Classification error: {err}",
-
   "xai.gradcam": "Grad-CAM",
   "xai.attention_rollout": "Attention Rollout",
-
   "class.glioma.name": "Glioma",
   "class.glioma.desc": "A tumor originating from glial support cells in the brain or spinal cord. It is one of the most common primary brain tumors and varies in grade and growth rate.",
   "class.meningioma.name": "Meningioma",
@@ -267,13 +252,11 @@
   "class.pituitary.desc": "An abnormal growth in the pituitary gland at the base of the brain, which regulates hormones. MRI helps locate the lesion near the optic pathways and sella turcica.",
   "class.notumor.name": "No Tumor",
   "class.notumor.desc": "The model did not detect patterns typical of glioma, meningioma, or pituitary tumor in this slice. Automated screening cannot rule out pathology on its own.",
-
   "result.explain_title": "Plain-Language Result Guide",
   "result.explain_what_means": "What this prediction means:",
   "result.explain_confidence": "What \"Model Confidence\" means: The percentage ({conf}%) shows how strongly the neural network favors this category over the other three classes based on training patterns. It is a statistical score, not medical certainty.",
   "result.explain_visuals": "What the heatmap & outline show: The colored heatmap ({method}) highlights MRI regions that influenced the classifier most. If a U-Net outline is shown, it estimates the boundary and area in pixels (px, not physical mm²).",
   "result.explain_consult": "Please consult a qualified doctor.",
-
   "perf.heading": "Model Evaluation & Performance Dashboard",
   "perf.banner": "{disclaimer} All metrics below are loaded dynamically from real held-out evaluations (model_performance / saved_models/*/metrics.json).",
   "perf.chart_card": "Held-Out Test Set Comparison (Accuracy & Macro F1)",
@@ -294,7 +277,6 @@
   "perf.cm": "Confusion Matrix",
   "perf.curves": "Training / Val Curves",
   "perf.empty": "No trained model metrics found yet. Run training to populate real metrics.",
-
   "seg.heading": "U-Net Tumor Segmentation & Explainability",
   "seg.note": "U-Net is trained on Figshare T1-CE tumor slices only; tumor area is measured strictly in pixels (px), not mm².",
   "seg.btn_run": "Run U-Net Segmentation",
@@ -310,7 +292,6 @@
   "seg.no_pred_yet": "No classification recorded yet.",
   "seg.empty_hint": "Click \"Run U-Net Segmentation\" to analyze this scan.",
   "seg.err_no_unet": "Trained U-Net model is not yet available in saved_models/unet/.",
-
   "hist.heading": "Patient History & Longitudinal Comparison",
   "hist.select_patient": "Select Patient",
   "hist.btn_view": "View History",
@@ -325,7 +306,6 @@
   "hist.col_summary": "Summary",
   "hist.col_file": "MRI File",
   "hist.no_events": "No activity events logged for this patient yet.",
-
   "rep.heading": "Clinical Research PDF Report Generator",
   "rep.card_generate": "Generate PDF Report from Saved Records",
   "rep.btn_generate": "Generate & Download PDF",
@@ -336,7 +316,6 @@
   "rep.none": "No PDF reports generated yet.",
   "rep.err_select_mri": "Please select an MRI scan to generate a PDF report.",
   "rep.flash_done": "PDF research report generated from database records.",
-
   "pdf.title": "Brain Tumor MRI Analysis — Academic Research Report",
   "pdf.generated": "Generated:",
   "pdf.sec_patient": "1. Patient Information",
@@ -364,7 +343,6 @@
   "pdf.img_prep": "Preprocessed MRI (CLAHE + Denoise)",
   "pdf.img_overlay": "U-Net Segmentation Overlay",
   "pdf.img_unavailable": "Image unavailable",
-
   "admin.heading": "System Administration Console",
   "admin.stat_users": "Users",
   "admin.stat_patients": "Patients",
@@ -387,7 +365,6 @@
   "admin.flash_self_disable": "You cannot deactivate your own active admin account.",
   "admin.flash_status_updated": "Updated user account active status.",
   "admin.flash_synced": "Synchronized {count} model evaluation file(s) into model_performance table.",
-
   "err.400_title": "Bad Request",
   "err.400_msg": "The submitted request could not be processed.",
   "err.403_title": "Access Denied",
