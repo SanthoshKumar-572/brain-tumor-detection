@@ -8,7 +8,7 @@ from flask_login import current_user, login_required
 from database import execute_query
 from models.model_registry import model_registry
 from services.inference_service import run_segmentation
-from utils.i18n import t
+from utils.i18n import normalize_class_code, t
 from utils.security import get_authorized_mri
 
 segmentation_bp = Blueprint("segmentation", __name__, url_prefix="/segmentation")
@@ -83,6 +83,8 @@ def index():
                         pct=f"{float(seg_row['tumor_area_percent']):.2f}",
                     )
                     flash(msg, "success")
+                elif latest_pred and normalize_class_code(latest_pred["predicted_class"]) == "notumor":
+                    flash(t("seg.no_tumor_person"), "success")
                 else:
                     flash(t("seg.no_valid_mask"), "warning")
             except Exception as exc:

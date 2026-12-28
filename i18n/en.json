@@ -376,5 +376,6 @@
   "err.500_title": "Internal Server Error",
   "err.500_msg": "An unexpected server error occurred. Check logs/app.log.",
   "err.return_dashboard": "Return to Dashboard",
-  "err.go_signin": "Go to Sign In"
+  "err.go_signin": "Go to Sign In",
+  "seg.no_tumor_person": "No Tumor for this person"
 }
