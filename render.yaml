@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements-render.txt
-    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 180 wsgi:application
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 1 --timeout 180 wsgi:application
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -18,3 +18,9 @@ services:
         value: "true"
       - key: TF_CPP_MIN_LOG_LEVEL
         value: "3"
+      - key: TF_NUM_INTEROP_THREADS
+        value: "1"
+      - key: TF_NUM_INTRAOP_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"

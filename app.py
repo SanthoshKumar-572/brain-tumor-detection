@@ -9,7 +9,7 @@ from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager, current_user, logout_user
 from flask_wtf.csrf import CSRFProtect
@@ -141,6 +141,10 @@ def create_app(config_name: str | None = None) -> Flask:
         seed_admin_from_env()
     except Exception:
         app.logger.exception("Admin seeding failed; continuing startup")
+
+    @app.route("/health")
+    def health():
+        return jsonify({"status": "ok", "service": "brain-tumor-detection"})
 
     # Register all blueprints
     app.register_blueprint(main_bp)

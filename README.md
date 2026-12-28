@@ -1,8 +1,27 @@
 # Brain Tumor Detection and Classification Using Deep Learning
 
-End-to-end M.Sc. Computer Science academic web application combining **Flask (application factory + blueprints)**, **MySQL 8 (`brain_tumor_db`)**, **Bootstrap 5 + Chart.js**, **TensorFlow/Keras** deep learning classifiers (**Custom CNN**, **ResNet50**, **EfficientNetB0**, **Vision Transformer**, and a validation-weighted soft-voting **Ensemble**), **U-Net** tumor segmentation, **Grad-CAM / Attention Rollout** explainability, and **ReportLab** PDF report generation.
+**Live demo:** https://brain-tumor-detection-rlv7.onrender.com  
+**Health check:** https://brain-tumor-detection-rlv7.onrender.com/health
 
-> **Disclaimer:** *This system is a research prototype for academic purposes and does not replace professional medical diagnosis.*
+> Research prototype for academic purposes. It does not replace professional medical diagnosis.
+
+## Features
+- MRI upload and preprocessing (quality check, denoise, CLAHE)
+- Classification: Custom CNN, EfficientNetB0, Vision Transformer, and ensemble (ResNet50 code included; checkpoint excluded from the light Render deploy)
+- U-Net tumor segmentation
+- Grad-CAM / Attention Rollout explainability
+- Patient records, prediction history, PDF reports
+- English / Tamil interface
+- Admin/user roles with login
+
+## Screenshots
+No UI screenshot is committed in this repository yet; open the live demo above to see the login and dashboard. Model training curves and confusion matrices are generated under `saved_models/<model>/` in the full local project.
+
+## Render free-tier limitations
+- Free instance has 512 MB RAM and sleeps when idle; first request can take about a minute.
+- TensorFlow is heavy: models are loaded one at a time and Gunicorn runs 1 worker / 1 thread to reduce memory restarts, but classification can still be slow or restart on the free tier. Do not treat the free demo as stable production hosting.
+- SQLite database and uploads are ephemeral on Render free and reset on redeploy/restart.
+- ResNet50 checkpoint is not in the light deploy (file too large); selecting ResNet50 alone can error.
 
 ---
 

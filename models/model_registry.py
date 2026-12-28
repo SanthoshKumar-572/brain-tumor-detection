@@ -3,6 +3,7 @@ Lazy singleton registry for trained TensorFlow/Keras models, class indices,
 and validation-derived ensemble weights. Models load ONCE per process, never per request.
 """
 
+import gc
 import json
 from pathlib import Path
 import tempfile
@@ -70,6 +71,11 @@ class ModelRegistry:
         with self._lock:
             if model_key in self._models:
                 return self._models[model_key]
+            # Render free = 512MB: keep only one model in memory.
+            if self._models:
+                self._models.clear()
+                tf.keras.backend.clear_session()
+                gc.collect()
 
             model_dir = saved_models_dir / model_key
             candidates = [
