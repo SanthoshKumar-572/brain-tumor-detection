@@ -1,27 +1,63 @@
 # Brain Tumor Detection and Classification Using Deep Learning
 
-**Live demo:** https://brain-tumor-detection-rlv7.onrender.com  
+Final-year / academic project. **Local run is the main demo** (live Render link is optional).
+
+**Optional live demo:** https://brain-tumor-detection-rlv7.onrender.com  
 **Health check:** https://brain-tumor-detection-rlv7.onrender.com/health
 
 > Research prototype for academic purposes. It does not replace professional medical diagnosis.
 
+## Project explanation (for viva)
+1. User logs in and adds a patient.
+2. User uploads a brain MRI image.
+3. System checks image quality and preprocesses it (denoise, CLAHE contrast).
+4. A deep-learning model classifies the MRI: glioma, meningioma, pituitary tumor, or no tumor.
+5. Grad-CAM / Attention Rollout shows which image region influenced the prediction.
+6. U-Net segmentation highlights the tumor region when a tumor is predicted.
+7. Result, confidence, history, and a PDF report are saved for the patient.
+
+Models: Custom CNN, EfficientNetB0, Vision Transformer, ensemble of available models, and U-Net for segmentation. ResNet50 code is included; its large checkpoint is not in this light repository.
+
+## Run locally (recommended)
+Requirements: Python 3.11, pip, 8 GB RAM recommended. Trained checkpoints must exist in `saved_models/<model>/best_model.keras` (CNN, EfficientNetB0, ViT, U-Net in this repo).
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/Mac: source .venv/bin/activate
+pip install -r requirements-render.txt
+```
+
+Create `.env` from `.env.example`, set a strong `SECRET_KEY`, then use SQLite for a simple local demo:
+
+```bash
+# Windows PowerShell
+$env:DB_ENGINE="sqlite"; $env:MAIL_DEV_MODE="true"; $env:FLASK_ENV="development"
+python app.py
+```
+
+```bash
+# Linux/Mac
+DB_ENGINE=sqlite MAIL_DEV_MODE=true FLASK_ENV=development python app.py
+```
+
+Open http://127.0.0.1:5000 and register/login. For MySQL mode, install `requirements.txt`, create the database from `database/schema.sql`, and set the `DB_*` values in `.env`.
+
 ## Features
 - MRI upload and preprocessing (quality check, denoise, CLAHE)
-- Classification: Custom CNN, EfficientNetB0, Vision Transformer, and ensemble (ResNet50 code included; checkpoint excluded from the light Render deploy)
+- Classification with CNN / EfficientNetB0 / ViT / ensemble
 - U-Net tumor segmentation
 - Grad-CAM / Attention Rollout explainability
 - Patient records, prediction history, PDF reports
-- English / Tamil interface
-- Admin/user roles with login
+- English / Tamil interface, admin/user roles
 
 ## Screenshots
-No UI screenshot is committed in this repository yet; open the live demo above to see the login and dashboard. Model training curves and confusion matrices are generated under `saved_models/<model>/` in the full local project.
+No UI screenshot is committed yet; run locally to show login, upload, prediction, Grad-CAM, segmentation, and report pages in viva. Training curves/confusion matrices are generated under `saved_models/<model>/` in the full local project.
 
-## Render free-tier limitations
-- Free instance has 512 MB RAM and sleeps when idle; first request can take about a minute.
-- TensorFlow is heavy: models are loaded one at a time and Gunicorn runs 1 worker / 1 thread to reduce memory restarts, but classification can still be slow or restart on the free tier. Do not treat the free demo as stable production hosting.
-- SQLite database and uploads are ephemeral on Render free and reset on redeploy/restart.
-- ResNet50 checkpoint is not in the light deploy (file too large); selecting ResNet50 alone can error.
+## Limitations
+- Academic prototype only, not medical diagnosis.
+- Render free tier (512 MB, sleeps when idle, ephemeral SQLite/uploads) can be slow or restart with TensorFlow; local run is more reliable for demonstration.
+- ResNet50 checkpoint excluded from light repo due to size.
 
 ---
 
