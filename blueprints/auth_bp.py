@@ -1,5 +1,5 @@
 """
-Authentication blueprint: registration, email verification, login, logout,
+Authentication blueprint: registration (no email verification), login, logout,
 and token-based forgot/reset password workflows (multilingual).
 """
 
@@ -28,7 +28,6 @@ from utils.security import generate_token, verify_token
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
-VERIFY_SALT = "email-verification-salt"
 RESET_SALT = "password-reset-salt"
 
 
@@ -164,42 +163,17 @@ def register():
         bcrypt_ext = current_app.extensions["bcrypt"]
         pw_hash = bcrypt_ext.generate_password_hash(form.password.data).decode("utf-8")
         chosen_lang = current_lang()
-        # MAIL_DEV_MODE means no real mail is sent (e.g. Render free demo):
-        # verification links only ever appeared on-screen, so requiring the
-        # click just blocks login. Auto-verify instead in that mode.
-        dev_mode = bool(current_app.config.get("MAIL_DEV_MODE", True))
-
+        # No email verification: account is active immediately.
         execute_query(
             """
             INSERT INTO users (full_name, email, password_hash, role, language, is_verified, is_active)
-            VALUES (%s, %s, %s, 'user', %s, %s, 1)
+            VALUES (%s, %s, %s, 'user', %s, 1, 1)
             """,
-            (form.full_name.data.strip(), email, pw_hash, chosen_lang, 1 if dev_mode else 0),
+            (form.full_name.data.strip(), email, pw_hash, chosen_lang),
             fetch="none",
             commit=True,
         )
-
-        if dev_mode:
-            flash(t("flash.register_dev_verified"), "success")
-            return redirect(url_for("auth.login"))
-
-        token = generate_token(email, VERIFY_SALT)
-        verify_url = url_for("auth.verify_email", token=token, _external=True)
-        send_email(
-            to_email=email,
-            subject=t("email.verify_subject", lang=chosen_lang),
-            body_text=t(
-                "email.verify_body",
-                lang=chosen_lang,
-                name=form.full_name.data.strip(),
-                url=verify_url,
-            ),
-        )
-
-        if current_app.config.get("MAIL_DEV_MODE", True):
-            flash(t("flash.register_dev", url=verify_url), "info")
-        else:
-            flash(t("flash.register_smtp"), "success")
+        flash(t("flash.register_dev_verified"), "success")
         return redirect(url_for("auth.login"))
 
     return render_template("register.html", form=form)
@@ -207,29 +181,7 @@ def register():
 
 @auth_bp.route("/verify/<token>")
 def verify_email(token: str):
-    max_age = int(current_app.config.get("TOKEN_EXPIRATION_SECONDS", 3600))
-    email = verify_token(token, VERIFY_SALT, max_age=max_age)
-    if not email:
-        flash(t("flash.verify_invalid"), "danger")
-        return redirect(url_for("auth.login"))
-
-    user = execute_query(
-        "SELECT id, is_verified FROM users WHERE email = %s",
-        (email,),
-        fetch="one",
-    )
-    if not user:
-        flash(t("flash.account_not_found"), "danger")
-        return redirect(url_for("auth.register"))
-
-    if not user["is_verified"]:
-        execute_query(
-            "UPDATE users SET is_verified = 1 WHERE id = %s",
-            (user["id"],),
-            fetch="none",
-            commit=True,
-        )
-    flash(t("flash.verify_success"), "success")
+    # Email verification removed; old links just go to login.
     return redirect(url_for("auth.login"))
 
 
@@ -258,10 +210,8 @@ def login():
             flash(t("flash.account_deactivated"), "danger")
             return render_template("login.html", form=form), 403
 
-        if not row["is_verified"] and current_app.config.get("MAIL_DEV_MODE", True):
-            # No real mail in dev mode, so the verification link can never
-            # arrive by email; auto-verify on correct-password login instead
-            # of blocking forever (covers accounts registered before this).
+        if not row["is_verified"]:
+            # Auto-verify existing accounts on correct-password login.
             execute_query(
                 "UPDATE users SET is_verified = 1 WHERE id = %s",
                 (row["id"],),
@@ -270,25 +220,6 @@ def login():
             )
             row = {**row, "is_verified": 1}
 
-        if not row["is_verified"]:
-            user_lang = row.get("language") or current_lang()
-            token = generate_token(email, VERIFY_SALT)
-            verify_url = url_for("auth.verify_email", token=token, _external=True)
-            send_email(
-                to_email=email,
-                subject=t("email.verify_subject", lang=user_lang),
-                body_text=t(
-                    "email.verify_body",
-                    lang=user_lang,
-                    name=row["full_name"],
-                    url=verify_url,
-                ),
-            )
-            if current_app.config.get("MAIL_DEV_MODE", True):
-                flash(t("flash.verify_required_dev", url=verify_url), "warning")
-            else:
-                flash(t("flash.verify_required"), "warning")
-            return render_template("login.html", form=form), 403
 
         user_obj = UserSession(row)
         login_user(user_obj, remember=form.remember.data)
