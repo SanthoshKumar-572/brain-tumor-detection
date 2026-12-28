@@ -17,19 +17,18 @@ history_bp = Blueprint("history", __name__, url_prefix="/history")
 def index():
     if current_user.role == "admin":
         patients = execute_query(
-            "SELECT id, patient_id, full_name FROM patients ORDER BY created_at DESC",
+            "SELECT id, patient_id, full_name, age, gender, created_at FROM patients ORDER BY created_at DESC",
             fetch="all",
         )
     else:
         patients = execute_query(
-            "SELECT id, patient_id, full_name FROM patients WHERE user_id = %s ORDER BY created_at DESC",
+            "SELECT id, patient_id, full_name, age, gender, created_at FROM patients WHERE user_id = %s ORDER BY created_at DESC",
             (current_user.id,),
             fetch="all",
         )
 
-    patient_db_id = request.args.get("patient_db_id", type=int) or (
-        patients[0]["id"] if patients else None
-    )
+    # Default: show ENTIRE history (all patients). Filter is optional.
+    patient_db_id = request.args.get("patient_db_id", type=int)
     selected_patient = get_authorized_patient(patient_db_id) if patient_db_id else None
 
     history_rows = []
@@ -77,8 +76,43 @@ def index():
                     fetch="one",
                 )
 
+    # Entire history grouped by patient (used when no filter selected)
+    all_patients_data = []
+    if not selected_patient and patients:
+        ids = [p["id"] for p in patients]
+        placeholders = ",".join(["%s"] * len(ids))
+        all_preds = execute_query(
+            f"""
+            SELECT pr.*, m.original_filename, m.id AS mri_id
+            FROM predictions pr
+            JOIN mri_images m ON m.id = pr.mri_image_id
+            WHERE pr.patient_db_id IN ({placeholders})
+            ORDER BY pr.created_at DESC
+            """,
+            tuple(ids),
+            fetch="all",
+        ) or []
+        all_hist = execute_query(
+            f"""
+            SELECT h.*, m.original_filename
+            FROM patient_history h
+            LEFT JOIN mri_images m ON m.id = h.mri_image_id
+            WHERE h.patient_db_id IN ({placeholders})
+            ORDER BY h.created_at DESC
+            """,
+            tuple(ids),
+            fetch="all",
+        ) or []
+        for pat in patients:
+            all_patients_data.append({
+                "patient": pat,
+                "predictions": [r for r in all_preds if r["patient_db_id"] == pat["id"]],
+                "history_rows": [r for r in all_hist if r["patient_db_id"] == pat["id"]],
+            })
+
     return render_template(
         "history.html",
+        all_patients_data=all_patients_data,
         patients=patients,
         selected_patient=selected_patient,
         history_rows=history_rows,

@@ -13,6 +13,7 @@
     <div class="col-md-9">
       <label class="form-label small fw-semibold mb-1">{{ t('hist.select_patient') }}</label>
       <select name="patient_db_id" class="form-select">
+        <option value="" {% if not selected_patient %}selected{% endif %}>All Patients — Entire History</option>
         {% for p in patients %}
         <option value="{{ p.id }}" {% if selected_patient and selected_patient.id == p.id %}selected{% endif %}>
           {{ p.patient_id }} — {{ p.full_name }}
@@ -25,6 +26,44 @@
     </div>
   </form>
 </div>
+
+
+{% if not selected_patient %}
+  {% if all_patients_data %}
+    {% for entry in all_patients_data %}
+    <div class="med-card p-4 mb-4">
+      <h6 class="fw-bold text-dark mb-1"><i class="bi bi-person text-primary me-2"></i>{{ entry.patient.patient_id }} — {{ entry.patient.full_name }}</h6>
+      <div class="small text-muted mb-3">Age: {{ entry.patient.age }} | Gender: {{ entry.patient.gender }} | {{ entry.predictions|length }} prediction(s) | {{ entry.history_rows|length }} history event(s)</div>
+      {% if entry.predictions %}
+      <div class="table-responsive mb-3">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light"><tr><th>{{ t('hist.class_label') }}</th><th>{{ t('common.model_confidence') }}</th><th>{{ t('common.model') }}</th><th>{{ t('hist.col_file') }}</th><th>{{ t('common.timestamp') }}</th></tr></thead>
+          <tbody>
+          {% for pr in entry.predictions %}
+            <tr><td>{{ class_label(pr.predicted_class) }}</td><td class="mono-text">{{ "%.2f"|format(pr.confidence|float * 100) }}%</td><td class="small">{{ pr.model_name|upper }}</td><td class="small text-muted">{{ pr.original_filename or "—" }}</td><td class="small text-muted mono-text">{{ format_dt(pr.created_at) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<p class="text-muted">No predictions yet for this patient.</p>{% endif %}
+      {% if entry.history_rows %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light"><tr><th>{{ t('hist.col_event') }}</th><th>{{ t('hist.col_summary') }}</th><th>{{ t('hist.col_file') }}</th><th>{{ t('common.timestamp') }}</th></tr></thead>
+          <tbody>
+          {% for h in entry.history_rows %}
+            <tr><td><span class="badge rounded-pill text-bg-light border">{{ h.event_type }}</span></td><td>{{ h.summary }}</td><td class="small text-muted">{{ h.original_filename or "—" }}</td><td class="small text-muted mono-text">{{ format_dt(h.created_at) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="med-card p-4"><p class="text-muted mb-0">No patients yet.</p></div>
+  {% endif %}
+{% endif %}
 
 {% if selected_patient %}
 <div class="row g-4 mb-4">
