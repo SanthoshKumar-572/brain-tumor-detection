@@ -1,51 +1,75 @@
 {% extends "base.html" %}
-{% block title %}{{ t('auth.register_title') }} — NeuroScan{% endblock %}
+{% block title %}Create Account — NeuroScan{% endblock %}
 {% block auth_content %}
-<div class="auth-shell mx-auto">
-  <div>
-    <div class="mb-3">
-      <h4 class="fw-bold text-dark mb-1">{{ t('auth.register_title') }}</h4>
-      <p class="text-muted small mb-0">{{ t('auth.register_sub') }}</p>
+{# Simple register — same design as simple login, deep teal + sand, one page. #}
+<div class="register-simple">
+  <section class="ls-photo" aria-label="NeuroScan">
+    <img src="{{ url_for('static', filename='images/photos/mri-scanner-patient.jpg') }}" alt="Real MRI scanner">
+    <div class="ls-photo-shade"></div>
+    <div class="ls-photo-text">
+      <div class="ls-brand">
+        <img src="{{ url_for('static', filename='images/photos/brain-mri-monitor.jpg') }}" alt="">
+        <div><strong>NeuroScan</strong><small>Brain MRI Care</small></div>
+      </div>
+      <h1>Clear scan.<br>Calm <em>next step.</em></h1>
+      <p>Upload the MRI, check the result, save the report.</p>
+      <div class="ls-steps">
+        <span><b>01</b> Upload scan</span>
+        <span><b>02</b> Check result</span>
+        <span><b>03</b> Save report</span>
+      </div>
     </div>
+  </section>
+
+  <section class="ls-form rs-form" aria-label="Create Account">
+    <span class="ls-eyebrow">01 — Create account</span>
+    <h2>Create <em>account</em></h2>
+    <p class="ls-sub">{{ t('auth.register_sub') }}</p>
+
     <form method="POST" novalidate>
       {{ form.hidden_tag() }}
-      <div class="mb-3">
-        {{ form.full_name.label(class="form-label small fw-semibold") }}
-        {{ form.full_name(class="form-control", placeholder=t('auth.full_name_placeholder')) }}
-        {% for err in form.full_name.errors %}
-          <div class="text-danger small mt-1">{{ err }}</div>
-        {% endfor %}
-      </div>
-      <div class="mb-3">
-        {{ form.email.label(class="form-label small fw-semibold") }}
-        {{ form.email(class="form-control", placeholder=t('auth.email_placeholder')) }}
-        {% for err in form.email.errors %}
-          <div class="text-danger small mt-1">{{ err }}</div>
-        {% endfor %}
-      </div>
-      <div class="row g-2 mb-3">
-        <div class="col-sm-6">
-          {{ form.password.label(class="form-label small fw-semibold") }}
-          {{ form.password(class="form-control", placeholder=t('auth.password_hint_placeholder')) }}
-          {% for err in form.password.errors %}
-            <div class="text-danger small mt-1">{{ err }}</div>
-          {% endfor %}
+      <div class="ls-group">
+        <label for="fullName">{{ form.full_name.label.text }}</label>
+        <div class="ls-field">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          {{ form.full_name(class="form-control ls-input", id="fullName", placeholder=t('auth.full_name_placeholder'), autocomplete="name") }}
         </div>
-        <div class="col-sm-6">
-          {{ form.confirm_password.label(class="form-label small fw-semibold") }}
-          {{ form.confirm_password(class="form-control", placeholder=t('auth.confirm_password_placeholder')) }}
-          {% for err in form.confirm_password.errors %}
-            <div class="text-danger small mt-1">{{ err }}</div>
-          {% endfor %}
+        {% for err in form.full_name.errors %}<div class="ls-error">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="ls-group">
+        <label for="regEmail">{{ form.email.label.text }}</label>
+        <div class="ls-field">
+          <i class="bi bi-envelope" aria-hidden="true"></i>
+          {{ form.email(class="form-control ls-input", id="regEmail", placeholder="you@example.com", autocomplete="email") }}
+        </div>
+        {% for err in form.email.errors %}<div class="ls-error">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="rs-pass">
+        <div class="ls-group">
+          <label for="regPassword">{{ form.password.label.text }}</label>
+          <div class="ls-field">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            {{ form.password(class="form-control ls-input", id="regPassword", placeholder=t('auth.password_hint_placeholder'), autocomplete="new-password") }}
+            <button class="ls-eye" type="button" aria-label="Show password" onclick="const i=document.getElementById('regPassword');i.type=i.type==='password'?'text':'password';">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          {% for err in form.password.errors %}<div class="ls-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="ls-group">
+          <label for="regConfirm">{{ form.confirm_password.label.text }}</label>
+          <div class="ls-field">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            {{ form.confirm_password(class="form-control ls-input", id="regConfirm", placeholder=t('auth.confirm_password_placeholder'), autocomplete="new-password") }}
+          </div>
+          {% for err in form.confirm_password.errors %}<div class="ls-error">{{ err }}</div>{% endfor %}
         </div>
       </div>
-      <div class="d-grid mb-3">
-        {{ form.submit(class="btn btn-primary py-2 fw-semibold rounded-3") }}
-      </div>
+      <button type="submit" name="submit" class="ls-submit">{{ t('auth.register_btn') }} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
     </form>
-    <div class="text-center small text-muted pt-2 border-top">
-      {{ t('auth.already_registered') }} <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-semibold">{{ t('auth.signin_link') }}</a>
-    </div>
-  </div>
+
+    <p class="ls-new">{{ t('auth.already_registered') }} <a href="{{ url_for('auth.login') }}">{{ t('auth.signin_link') }}</a></p>
+    <p class="ls-trust"><i class="bi bi-shield-check" aria-hidden="true"></i> Doctor confirmation required for every result.</p>
+  </section>
 </div>
 {% endblock %}
