@@ -1,4 +1,7 @@
 import os
+for k in ("TF_NUM_INTEROP_THREADS","TF_NUM_INTRAOP_THREADS","OMP_NUM_THREADS"):
+    os.environ.setdefault(k,"1")
+import os
 from app import create_app
 application = create_app(os.getenv("FLASK_ENV", "production"))
 app = application
