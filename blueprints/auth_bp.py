@@ -228,7 +228,7 @@ def login():
         session["last_activity_ts"] = datetime.utcnow().timestamp()
 
         execute_query(
-            "UPDATE users SET last_login_at = NOW() WHERE id = %s",
+            "UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = %s",
             (user_obj.id,),
             fetch="none",
             commit=True,
@@ -262,32 +262,58 @@ def forgot_password():
         return redirect(url_for("main.dashboard"))
 
     form = ForgotPasswordForm()
-    if form.validate_on_submit():
-        email = form.email.data.strip().lower()
+    if request.method == "POST":
+        # Read directly so a WTForms/email-validator issue can never
+        # silently swallow the submit with no response on screen.
+        email = (request.form.get("email") or "").strip().lower()
+        if not email or "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+            return render_template(
+                "forgot_password.html",
+                form=form,
+                message="Please enter a valid email address.",
+                message_kind="danger",
+            ), 400
         user = execute_query(
             "SELECT id, full_name, language, is_active FROM users WHERE email = %s",
             (email,),
             fetch="one",
         )
-        if user and user["is_active"]:
-            target_lang = user.get("language") or current_lang()
-            token = generate_token(email, RESET_SALT)
-            reset_url = url_for("auth.reset_password", token=token, _external=True)
-            send_email(
-                to_email=email,
-                subject=t("email.reset_subject", lang=target_lang),
-                body_text=t(
-                    "email.reset_body",
-                    lang=target_lang,
-                    name=user["full_name"],
-                    url=reset_url,
-                ),
+        if not user or not user["is_active"]:
+            return render_template(
+                "forgot_password.html",
+                form=form,
+                message="No account found for this email. Check the email, or register first.",
+                message_kind="danger",
             )
-            if current_app.config.get("MAIL_DEV_MODE", True):
-                flash(t("flash.reset_dev", url=reset_url), "info")
-        if not current_app.config.get("MAIL_DEV_MODE", True) or not user:
-            flash(t("flash.reset_sent"), "info")
-        return redirect(url_for("auth.login"))
+        target_lang = user.get("language") or current_lang()
+        token = generate_token(email, RESET_SALT)
+        reset_url = url_for("auth.reset_password", token=token, _external=True)
+        sent = send_email(
+            to_email=email,
+            subject=t("email.reset_subject", lang=target_lang),
+            body_text=t(
+                "email.reset_body",
+                lang=target_lang,
+                name=user["full_name"],
+                url=reset_url,
+            ),
+        )
+        if current_app.config.get("MAIL_DEV_MODE", True) or not sent:
+            # Local / no mail configured: show the link on screen so the
+            # user can reset immediately (flash info messages are hidden).
+            return render_template(
+                "forgot_password.html",
+                form=form,
+                message="Email is not set up on this computer. Use this link to set a new password:",
+                message_kind="success",
+                reset_url=reset_url,
+            )
+        return render_template(
+            "forgot_password.html",
+            form=form,
+            message="Reset link sent to your email. Please check your inbox.",
+            message_kind="success",
+        )
 
     return render_template("forgot_password.html", form=form)
 
@@ -310,7 +336,7 @@ def reset_password(token: str):
             fetch="none",
             commit=True,
         )
-        flash(t("flash.reset_success"), "success")
+        flash(t("flash.reset_success"), "warning")
         return redirect(url_for("auth.login"))
 
     return render_template("reset_password.html", form=form, token=token)

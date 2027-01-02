@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS patient_history(id INTEGER PRIMARY KEY AUTOINCREMENT,
 def _sqlite_conn():
     c=sqlite3.connect(SQLITE_PATH); c.row_factory=sqlite3.Row; c.execute("PRAGMA foreign_keys=ON"); c.executescript(SCHEMA); return c
 def _translate(q):
-    q=q.replace("%s","?").replace("NOW()","CURRENT_TIMESTAMP")
+    q=re.sub(r"\bNOW\s*\(\s*\)","CURRENT_TIMESTAMP",q.replace("%s","?"),flags=re.IGNORECASE)
     if "ON DUPLICATE KEY UPDATE" in q:
         head,upd=q.split("ON DUPLICATE KEY UPDATE",1)
         upd=re.sub(r"VALUES\((\w+)\)",r"excluded.\1",upd)

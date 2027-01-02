@@ -1,12 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.model_performance') }} — {{ t('app.name') }}{% endblock %}
+{% block title %}{{ t('nav.model_performance') }} — NeuroScan{% endblock %}
 {% block page_heading %}{{ t('perf.heading') }}{% endblock %}
 
 {% block content %}
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ t('perf.banner', disclaimer=disclaimer) }}</span>
-</div>
+<p class="doctor-note"><i class="bi bi-info-circle me-1"></i>Doctor confirmation required for every result.</p>
 
 {% if cls_models %}
 <div class="row g-4 mb-4">
@@ -113,7 +110,7 @@ const accLabel = {{ chart_acc_label | tojson }};
 const f1Label = {{ chart_f1_label | tojson }};
 const chartTitle = {{ chart_title | tojson }};
 
-new Chart(document.getElementById("modelComparisonChart"), {
+if (window.Chart) new Chart(document.getElementById("modelComparisonChart"), {
   type: "bar",
   data: {
     labels: labels,

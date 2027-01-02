@@ -1,26 +1,22 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.prediction') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('pred.heading') }}{% endblock %}
+{% block title %}{{ t('nav.prediction') }} — NeuroScan{% endblock %}
+{% block page_heading %}Result{% endblock %}
 
 {% block content %}
 {% from "icons.html" import icon %}
 <div class="pipeline-stepper mb-3">
-  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> {{ t('pipeline.upload') }}</a>
-  <a class="pipeline-step" href="{{ url_for('preprocessing.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
-  <span class="pipeline-step active"><i class="bi bi-3-circle-fill"></i> {{ t('pipeline.classify') }}</span>
-  <a class="pipeline-step" href="{{ url_for('segmentation.index', mri_id=selected_mri.id if selected_mri else None) }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
-  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+  <a class="pipeline-step" href="{{ url_for('upload.upload_mri') }}"><i class="bi bi-1-circle"></i> Upload</a>
+  <span class="pipeline-step active"><i class="bi bi-2-circle-fill"></i> Result</span>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-3-circle"></i> Report</a>
 </div>
 
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ disclaimer }}</span>
-</div>
+<p class="doctor-note"><i class="bi bi-info-circle me-1"></i>Doctor confirmation required for every result.</p>
 
 <div class="med-card p-4 mb-4">
   <form method="POST" class="row g-3 align-items-end">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="col-md-5">
+    <input type="hidden" name="model_name" value="ensemble">
+    <div class="col-md-8">
       <label class="form-label small fw-semibold">{{ t('pred.select_mri') }}</label>
       <select name="mri_id" class="form-select" required>
         {% for m in mris %}
@@ -31,21 +27,32 @@
       </select>
     </div>
     <div class="col-md-4">
-      <label class="form-label small fw-semibold">{{ t('pred.select_model') }}</label>
-      <select name="model_name" class="form-select">
-        <option value="ensemble" {% if prediction and prediction.model_name == 'ensemble' %}selected{% endif %}>{{ t('pred.model_ensemble') }}</option>
-        {% for k in available_classifiers %}
-        <option value="{{ k }}" {% if prediction and prediction.model_name == k %}selected{% endif %}>{{ k|upper }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="col-md-3">
       <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
-        <i class="bi bi-cpu me-1"></i> {{ t('pred.btn_run') }}
+        <i class="bi bi-search me-1"></i> Check Scan
       </button>
     </div>
   </form>
 </div>
+
+{% if selected_mri and poor_quality and (needs_confirm or not prediction) %}
+<div class="med-card p-4 mb-4 border-start border-warning border-4" role="alert">
+  <h6 class="fw-bold text-dark mb-2"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Image quality is poor</h6>
+  <p class="mb-1">This scan may give a wrong result. {{ quality_notes }}</p>
+  <p class="text-muted small mb-3">Best: upload a clear, bright MRI image again. Continue only if you have no better scan.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('upload.upload_mri') }}" class="btn btn-primary fw-semibold rounded-3">
+      <i class="bi bi-cloud-upload me-1"></i> Upload again
+    </a>
+    <form method="POST" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="mri_id" value="{{ selected_mri.id }}">
+      <input type="hidden" name="model_name" value="ensemble">
+      <input type="hidden" name="confirm_poor" value="1">
+      <button type="submit" class="btn btn-outline-secondary fw-semibold rounded-3">Continue anyway</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 
 {% if prediction and selected_mri %}
 {% set conf_pct = prediction.confidence|float * 100 %}
@@ -111,6 +118,78 @@
   <div class="fw-bold text-dark small"><i class="bi bi-heart-pulse text-danger me-1"></i>{{ t('result.explain_consult') }}</div>
 </div>
 
+<!-- Doctor Suggestion & Precautions -->
+<section class="med-card care-card p-4 mb-4" aria-label="Doctor suggestion and precautions">
+  {% if pred_code == 'notumor' %}
+  <div class="care-head">
+    <span class="care-badge care-badge-clear"><i class="bi bi-check-circle"></i> No tumor found in this scan</span>
+    <h5 class="fw-bold mb-1">What to do next</h5>
+    <p class="text-muted small mb-0">This scan does not show a tumor. Keep healthy habits and watch for symptoms.</p>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6">
+      <div class="care-box h-100">
+        <h6 class="fw-bold"><i class="bi bi-heart me-2"></i>Precautions</h6>
+        <ul class="care-list">
+          <li>Eat balanced food, drink enough water, and sleep well.</li>
+          <li>Exercise regularly and avoid smoking and alcohol.</li>
+          <li>Keep blood pressure and sugar under control.</li>
+          <li>Do a health check-up as your doctor advises.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="care-box care-box-watch h-100">
+        <h6 class="fw-bold"><i class="bi bi-eye me-2"></i>Watch for these symptoms</h6>
+        <ul class="care-list">
+          <li>Headache that keeps coming or gets worse.</li>
+          <li>Vision change, weakness, numbness, or trouble speaking.</li>
+          <li>Seizure (fits), vomiting, or balance problems.</li>
+        </ul>
+        <p class="small mb-0"><strong>If any symptom appears, see a doctor soon.</strong> Do not wait for the next scan.</p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="care-head">
+    <span class="care-badge care-badge-tumor"><i class="bi bi-exclamation-circle"></i> Possible {{ class_label(pred_code) }} — doctor visit needed</span>
+    <h5 class="fw-bold mb-1">Doctor suggestion</h5>
+    <p class="text-muted small mb-0">Please meet a specialist with this scan and report. Only a doctor can confirm the result and decide treatment.</p>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6">
+      <div class="care-box h-100">
+        <h6 class="fw-bold"><i class="bi bi-person-badge me-2"></i>Which doctor?</h6>
+        <ul class="care-list">
+          <li><strong>Neurologist</strong> — brain and nerve specialist, first visit.</li>
+          <li><strong>Neurosurgeon</strong> — if surgery may be needed, the neurologist will refer you.</li>
+          <li>Carry this MRI scan, the PDF report, and old medical records.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="care-box h-100">
+        <h6 class="fw-bold"><i class="bi bi-clipboard2-pulse me-2"></i>What the doctor may do</h6>
+        <ul class="care-list">
+          <li>Check symptoms and examine you.</li>
+          <li>Order a repeat / detailed MRI if needed.</li>
+          <li>Decide if a biopsy (small tissue test) is needed.</li>
+          <li>Plan medicine, surgery, or follow-up based on reports.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="care-warning mt-3">
+    <strong><i class="bi bi-exclamation-triangle me-1"></i>Go to hospital urgently</strong>
+    if there is seizure (fits), sudden weakness, trouble speaking, vision loss, severe headache, or repeated vomiting.
+  </div>
+  {% endif %}
+  <p class="care-disclaimer mb-0 mt-3">
+    <i class="bi bi-info-circle me-1"></i>
+    This is a computer result, not a final medical diagnosis. Doctor confirmation is required for every result. Do not start or stop any medicine based on this page.
+  </p>
+</section>
+
 {% if individual_dict %}
 <div class="med-card p-4">
   <h6 class="fw-bold text-dark mb-3"><i class="bi bi-diagram-2 text-primary me-2"></i>{{ t('pred.breakdown_title') }}</h6>
@@ -143,7 +222,7 @@ const probLabels = {{ probs_chart_labels | tojson }};
 const probValues = {{ probs_chart_values | tojson }};
 const chartAxisLabel = {{ t('pred.chart_axis_x') | tojson }};
 const chartTitle = {{ t('pred.chart_title') | tojson }};
-new Chart(document.getElementById("classProbChart"), {
+if (window.Chart) new Chart(document.getElementById("classProbChart"), {
   type: "bar",
   data: {
     labels: probLabels,
@@ -151,7 +230,7 @@ new Chart(document.getElementById("classProbChart"), {
       label: chartAxisLabel,
       data: probValues,
       borderRadius: 6,
-      backgroundColor: ["#1a6dff", "#0ea5e9", "#64748b", "#10b981"]
+      backgroundColor: ["#0B3B36", "#C9A85C", "#7A8B84", "#2E7D5B"]
     }]
   },
   options: {

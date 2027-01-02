@@ -1,15 +1,13 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.upload') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('upload.heading') }}{% endblock %}
+{% block title %}{{ t('nav.upload') }} — NeuroScan{% endblock %}
+{% block page_heading %}Upload MRI{% endblock %}
 
 {% block content %}
 {% from "icons.html" import icon %}
 <div class="pipeline-stepper mb-4">
-  <span class="pipeline-step active"><i class="bi bi-1-circle-fill"></i> {{ t('pipeline.upload') }}</span>
-  <a class="pipeline-step" href="{{ url_for('preprocessing.index') }}"><i class="bi bi-2-circle"></i> {{ t('pipeline.preprocess') }}</a>
-  <a class="pipeline-step" href="{{ url_for('prediction.index') }}"><i class="bi bi-3-circle"></i> {{ t('pipeline.classify') }}</a>
-  <a class="pipeline-step" href="{{ url_for('segmentation.index') }}"><i class="bi bi-4-circle"></i> {{ t('pipeline.segment') }}</a>
-  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
+  <span class="pipeline-step active"><i class="bi bi-1-circle-fill"></i> Upload</span>
+  <a class="pipeline-step" href="{{ url_for('prediction.index') }}"><i class="bi bi-2-circle"></i> Result</a>
+  <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-3-circle"></i> Report</a>
 </div>
 
 <div class="row g-4">
@@ -68,7 +66,7 @@
             {% for u in uploads %}
             <tr>
               <td>
-                <img src="{{ url_for('main.serve_mri_asset', mri_id=u.id, kind='raw') }}" alt="MRI" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #d5e1f0;">
+                <img src="{{ url_for('main.serve_mri_asset', mri_id=u.id, kind='raw') }}" alt="MRI" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #D9C08A;">
               </td>
               <td>
                 <div class="fw-semibold"><span class="mono-text text-primary">{{ u.patient_code }}</span> — {{ u.patient_name }}</div>
@@ -80,10 +78,17 @@
                 <div class="small text-muted" style="font-size:0.75rem;">{{ u.translated_notes }}</div>
               </td>
               <td>
-                <div class="d-flex flex-column gap-1">
-                  <a href="{{ url_for('preprocessing.index', mri_id=u.id) }}" class="btn btn-sm btn-outline-secondary rounded-3">{{ t('common.preprocess') }}</a>
-                  <a href="{{ url_for('prediction.index', mri_id=u.id) }}" class="btn btn-sm btn-outline-primary rounded-3">{{ t('common.classify') }}</a>
-                </div>
+                <form method="POST" action="{{ url_for('prediction.index') }}" class="m-0">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="mri_id" value="{{ u.id }}">
+                  <input type="hidden" name="model_name" value="ensemble">
+                  <button type="submit" class="btn btn-sm btn-primary fw-semibold rounded-3">
+                    <i class="bi bi-search me-1"></i> Check Scan
+                  </button>
+                </form>
+                {% if u.quality_status != 'PASS' %}
+                <div class="small text-warning mt-1">Poor quality — confirm needed</div>
+                {% endif %}
               </td>
             </tr>
             {% endfor %}

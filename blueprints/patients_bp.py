@@ -4,6 +4,7 @@ and strict user ownership isolation (admins can view all), with full i18n suppor
 """
 
 from datetime import datetime
+import re
 import uuid
 
 from flask import (
@@ -17,7 +18,7 @@ from flask import (
 from flask_login import current_user, login_required
 from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, StringField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional
+from wtforms.validators import DataRequired, Email, Length, NumberRange, Optional, Regexp
 
 from database import execute_query
 from utils.i18n import t
@@ -34,7 +35,16 @@ class PatientForm(FlaskForm):
         choices=[("Male", "Male"), ("Female", "Female"), ("Other", "Other")],
         validators=[DataRequired()],
     )
-    phone = StringField("Contact Phone", validators=[Optional(), Length(max=25)])
+    phone = StringField(
+        "Contact Phone",
+        validators=[
+            Optional(),
+            Regexp(
+                r"^(?:\+91[\s-]?|91[\s-]?)?[0-9]{10}$",
+                message="Enter a 10-digit mobile number.",
+            ),
+        ],
+    )
     email = StringField("Contact Email", validators=[Optional(), Email(), Length(max=255)])
     clinical_notes = TextAreaField("Clinical / Referral Notes", validators=[Optional(), Length(max=2000)])
     submit = SubmitField("Save Patient")
@@ -61,6 +71,26 @@ def _generate_patient_code() -> str:
     return f"PAT-{year}-{suffix}"
 
 
+def _normalize_indian_phone(phone: str | None) -> str | None:
+    """Store the constant India country code with the user's 10 digits."""
+    if not phone:
+        return None
+    digits = re.sub(r"\D", "", phone)
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    return f"+91{digits}" if len(digits) == 10 else phone.strip()
+
+
+def _phone_for_form(phone: str | None) -> str | None:
+    """Show only the 10 digits beside the template's fixed +91 prefix."""
+    if not phone:
+        return phone
+    digits = re.sub(r"\D", "", phone)
+    if len(digits) == 12 and digits.startswith("91"):
+        return digits[2:]
+    return digits if len(digits) == 10 else phone
+
+
 @patients_bp.route("/", methods=["GET", "POST"])
 @login_required
 def list_patients():
@@ -78,7 +108,7 @@ def list_patients():
                 form.full_name.data.strip(),
                 form.age.data,
                 form.gender.data,
-                form.phone.data.strip() if form.phone.data else None,
+                _normalize_indian_phone(form.phone.data),
                 form.email.data.strip().lower() if form.email.data else None,
                 form.clinical_notes.data.strip() if form.clinical_notes.data else None,
             ),
@@ -140,6 +170,8 @@ def list_patients():
 def patient_profile(patient_db_id: int):
     patient = get_authorized_patient(patient_db_id)
     form = PatientForm(data=patient)
+    if request.method == "GET":
+        form.phone.data = _phone_for_form(patient.get("phone"))
 
     if form.validate_on_submit():
         execute_query(
@@ -152,7 +184,7 @@ def patient_profile(patient_db_id: int):
                 form.full_name.data.strip(),
                 form.age.data,
                 form.gender.data,
-                form.phone.data.strip() if form.phone.data else None,
+                _normalize_indian_phone(form.phone.data),
                 form.email.data.strip().lower() if form.email.data else None,
                 form.clinical_notes.data.strip() if form.clinical_notes.data else None,
                 patient_db_id,

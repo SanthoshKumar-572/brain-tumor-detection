@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.segmentation') }} — {{ t('app.name') }}{% endblock %}
+{% block title %}{{ t('nav.segmentation') }} — NeuroScan{% endblock %}
 {% block page_heading %}{{ t('seg.heading') }}{% endblock %}
 
 {% block content %}
@@ -11,10 +11,7 @@
   <a class="pipeline-step" href="{{ url_for('reports.index') }}"><i class="bi bi-5-circle"></i> {{ t('pipeline.report') }}</a>
 </div>
 
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ disclaimer }} {{ t('seg.note') }}</span>
-</div>
+<p class="doctor-note"><i class="bi bi-info-circle me-1"></i>Doctor confirmation required for every result. {{ t('seg.note') }}</p>
 
 <div class="med-card p-4 mb-4">
   <form method="POST" class="row g-3 align-items-end">

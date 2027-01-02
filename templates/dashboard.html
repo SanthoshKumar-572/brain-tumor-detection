@@ -1,161 +1,98 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.dashboard') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('dash.heading') }}{% endblock %}
+{% block title %}{{ t('nav.dashboard') }} — NeuroScan{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
 
 {% block content %}
 {% from "icons.html" import icon %}
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ disclaimer }}</span>
+
+{# EMC pattern: numbered eyebrow + two-tone headline + one clear CTA.
+   Own deep teal + sand colours, simple words, real MRI photo. #}
+<div class="simple-head emc-head">
+  <div>
+    <span class="simple-eyebrow"><span class="emc-index">01</span> Brain MRI Care</span>
+    <h2 class="simple-title">What do you<br>want to <span>do?</span></h2>
+    <p class="simple-sub">Tap one card. Start with a scan.</p>
+    <a class="emc-cta" href="{{ url_for('upload.upload_mri') }}">Upload Scan <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="real-photo simple-head-photo">
+    <img src="{{ url_for('static', filename='images/photos/brain-mri-monitor.jpg') }}" alt="Real brain MRI scan" loading="lazy">
+  </figure>
 </div>
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
-    <div class="med-card kpi-card p-3">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <div class="text-muted small fw-medium">{{ t('dash.kpi_patients') }}</div>
-          <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.patients, 0) }}</div>
-        </div>
-        <div class="kpi-icon bg-primary bg-opacity-10 text-primary">{{ icon("patient") }}</div>
-      </div>
-    </div>
+{# EMC pattern: proof strip — real numbers from this account, hairline rules.
+   No invented claims; these are the live patient / scan / result counts. #}
+<div class="emc-proof" aria-label="Your work so far">
+  <div class="emc-proof-item">
+    <span class="emc-proof-num">{{ format_num(stats.patients, 0) }}</span>
+    <span class="emc-proof-label">Patients saved</span>
   </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="med-card kpi-card p-3">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <div class="text-muted small fw-medium">{{ t('dash.kpi_mris') }}</div>
-          <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.mris, 0) }}</div>
-        </div>
-        <div class="kpi-icon bg-info bg-opacity-15 text-info">{{ icon("scan") }}</div>
-      </div>
-    </div>
+  <div class="emc-proof-item">
+    <span class="emc-proof-num">{{ format_num(stats.mris, 0) }}</span>
+    <span class="emc-proof-label">Scans uploaded</span>
   </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="med-card kpi-card p-3">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <div class="text-muted small fw-medium">{{ t('dash.kpi_predictions') }}</div>
-          <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.predictions, 0) }}</div>
-        </div>
-        <div class="kpi-icon bg-success bg-opacity-10 text-success">{{ icon("result") }}</div>
-      </div>
-    </div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="med-card kpi-card p-3">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <div class="text-muted small fw-medium">{{ t('dash.kpi_segmentations') }}</div>
-          <div class="fs-2 fw-bold text-dark mono-text">{{ format_num(stats.segmentations, 0) }}</div>
-        </div>
-        <div class="kpi-icon bg-warning bg-opacity-15 text-warning"><i class="bi bi-layers-fill"></i></div>
-      </div>
-    </div>
+  <div class="emc-proof-item">
+    <span class="emc-proof-num">{{ format_num(stats.predictions, 0) }}</span>
+    <span class="emc-proof-label">Results checked</span>
   </div>
 </div>
 
-<div class="row g-4">
-  <div class="col-lg-4">
-    <div class="med-card p-4 h-100">
-      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-diagram-3 me-2 text-primary"></i>{{ t('dash.workflow_title') }}</h6>
-      <div class="d-grid gap-2">
-        <a href="{{ url_for('patients.list_patients') }}" class="btn btn-light border text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-person-plus text-primary me-2"></i>{{ t('dash.step_1') }}</span>
-          <i class="bi bi-chevron-right small text-muted"></i>
-        </a>
-        <a href="{{ url_for('upload.upload_mri') }}" class="btn btn-light border text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-cloud-arrow-up text-primary me-2"></i>{{ t('dash.step_2') }}</span>
-          <i class="bi bi-chevron-right small text-muted"></i>
-        </a>
-        <a href="{{ url_for('preprocessing.index') }}" class="btn btn-light border text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-sliders text-primary me-2"></i>{{ t('dash.step_3') }}</span>
-          <i class="bi bi-chevron-right small text-muted"></i>
-        </a>
-        <a href="{{ url_for('prediction.index') }}" class="btn btn-primary text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-cpu me-2"></i>{{ t('dash.step_4') }}</span>
-          <i class="bi bi-arrow-right"></i>
-        </a>
-        <a href="{{ url_for('segmentation.index') }}" class="btn btn-light border text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-layers text-primary me-2"></i>{{ t('dash.step_5') }}</span>
-          <i class="bi bi-chevron-right small text-muted"></i>
-        </a>
-        <a href="{{ url_for('reports.index') }}" class="btn btn-light border text-start d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-file-earmark-pdf text-primary me-2"></i>{{ t('dash.step_6') }}</span>
-          <i class="bi bi-chevron-right small text-muted"></i>
-        </a>
-      </div>
-      <hr>
-      <div class="small text-muted">
-        <div class="fw-semibold text-dark mb-2">{{ t('dash.active_checkpoints') }}</div>
-        {% if available_models %}
-          <div class="d-flex flex-wrap gap-1">
-            {% for m in available_models %}
-              <span class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">{{ m|upper }}</span>
-            {% endfor %}
-          </div>
-        {% else %}
-          <span class="text-warning">{{ t('dash.no_checkpoints') }}</span>
-        {% endif %}
-      </div>
-    </div>
-  </div>
+{# EMC pattern: numbered cards — one job per card, normal size kept. #}
+<div class="simple-grid">
+  <a class="simple-card" href="{{ url_for('patients.list_patients') }}" aria-label="Patients">
+    <span class="simple-no">01</span>
+    <span class="simple-icon">{{ icon("patient") }}</span>
+    <span class="simple-word">Patients</span>
+    <span class="simple-line">See patient list</span>
+    <span class="simple-foot"><span class="simple-count">{{ format_num(stats.patients, 0) }} patients</span><span class="simple-arrow">→</span></span>
+  </a>
 
-  <div class="col-lg-8">
-    <div class="med-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="fw-bold text-dark mb-0"><i class="bi bi-activity me-2 text-primary"></i>{{ t('dash.recent_preds') }}</h6>
-        <a href="{{ url_for('main.model_performance') }}" class="btn btn-sm btn-outline-primary rounded-pill">{{ t('dash.view_metrics') }}</a>
-      </div>
-      {% if recent_preds %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
-            <tr>
-              <th>{{ t('common.patient') }}</th>
-              <th>{{ t('common.model') }}</th>
-              <th>{{ t('common.predicted_class') }}</th>
-              <th style="min-width:140px;">{{ t('common.model_confidence') }}</th>
-              <th>{{ t('common.timestamp') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for pr in recent_preds %}
-            {% set conf_pct = (pr.confidence|float * 100) %}
-            {% set ccode = normalize_class_code(pr.predicted_class) %}
-            <tr>
-              <td>
-                <a href="{{ url_for('patients.patient_profile', patient_db_id=pr.patient_db_id) }}" class="text-decoration-none fw-semibold mono-text">{{ pr.patient_code }}</a>
-                <div class="small text-muted">{{ pr.patient_name }}</div>
-              </td>
-              <td><span class="badge text-bg-light border">{{ pr.model_name|upper }}</span></td>
-              <td>
-                <span class="badge rounded-pill {% if ccode == 'notumor' %}text-bg-success{% elif ccode == 'glioma' %}text-bg-danger{% elif ccode == 'meningioma' %}text-bg-warning{% else %}text-bg-info{% endif %}">
-                  {{ class_label(ccode) }}
-                </span>
-              </td>
-              <td>
-                <div class="d-flex align-items-center gap-2">
-                  <div class="progress flex-grow-1" style="height:7px;">
-                    <div class="progress-bar bg-primary" style="width: {{ '%.1f'|format(conf_pct) }}%"></div>
-                  </div>
-                  <span class="small fw-semibold mono-text">{{ "%.1f"|format(conf_pct) }}%</span>
-                </div>
-              </td>
-              <td class="small text-muted">{{ format_dt(pr.created_at) }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <div class="text-center py-5 text-muted">
-        <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-        {{ t('dash.no_preds') }}
-      </div>
-      {% endif %}
-    </div>
+  <a class="simple-card simple-card-dark" href="{{ url_for('upload.upload_mri') }}" aria-label="Upload scan">
+    <span class="simple-no">02</span>
+    <span class="simple-photo"><img src="{{ url_for('static', filename='images/photos/mri-scanner-patient.jpg') }}" alt="Patient at a real MRI scanner" loading="lazy"></span>
+    <span class="simple-word">Upload Scan</span>
+    <span class="simple-line">Add MRI photo</span>
+    <span class="simple-foot"><span class="simple-count">{{ format_num(stats.mris, 0) }} scans</span><span class="simple-arrow">→</span></span>
+  </a>
+
+  <a class="simple-card" href="{{ url_for('prediction.index') }}" aria-label="Result">
+    <span class="simple-no">03</span>
+    <span class="simple-icon">{{ icon("result") }}</span>
+    <span class="simple-word">Result</span>
+    <span class="simple-line">Check scan result</span>
+    <span class="simple-foot"><span class="simple-count">{{ format_num(stats.predictions, 0) }} results</span><span class="simple-arrow">→</span></span>
+  </a>
+
+  <a class="simple-card" href="{{ url_for('history.index') }}" aria-label="History">
+    <span class="simple-no">04</span>
+    <span class="simple-icon">{{ icon("history") }}</span>
+    <span class="simple-word">History</span>
+    <span class="simple-line">Old results</span>
+    <span class="simple-foot"><span class="simple-count">All past work</span><span class="simple-arrow">→</span></span>
+  </a>
+</div>
+
+{# EMC pattern: trust row — short, true, no hype. #}
+<div class="emc-trust">
+  <span><i class="bi bi-shield-lock" aria-hidden="true"></i> Authorised staff only</span>
+  <span><i class="bi bi-clock-history" aria-hidden="true"></i> History saved permanently</span>
+  <span><i class="bi bi-person-check" aria-hidden="true"></i> Doctor confirmation required for every result</span>
+</div>
+
+<div class="med-card p-4 simple-recent">
+  <div class="panel-title emc-section-title"><span><span class="emc-index">02</span> Recent results</span></div>
+  {% if recent_preds %}
+  <div class="simple-list">
+    {% for pr in recent_preds %}
+    {% set ccode = normalize_class_code(pr.predicted_class) %}
+    <a class="simple-row" href="{{ url_for('patients.patient_profile', patient_db_id=pr.patient_db_id) }}">
+      <span class="simple-row-name">{{ pr.patient_name }}</span>
+      <span class="badge rounded-pill {% if ccode == 'notumor' %}text-bg-success{% elif ccode == 'glioma' %}text-bg-danger{% elif ccode == 'meningioma' %}text-bg-warning{% else %}text-bg-info{% endif %}">{{ class_label(ccode) }}</span>
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+    {% endfor %}
   </div>
+  {% else %}
+  <p class="simple-empty">No result yet. Tap <strong>Upload Scan</strong>.</p>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.patients') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('patients.heading') }}{% endblock %}
+{% block title %}{{ t('nav.patients') }} — NeuroScan{% endblock %}
+{% block page_heading %}Patients{% endblock %}
 
 {% block content %}
 {% if selected_patient %}
@@ -31,7 +31,17 @@
         <div class="row g-2 mb-2">
           <div class="col-6">
             {{ form.age.label(class="form-label small fw-semibold") }}
-            {{ form.age(class="form-control") }}
+            <select name="age" id="age" class="form-select" required>
+              <option value="" {% if form.age.data is none and selected_patient.age is none %}selected{% endif %}>Select age</option>
+              {% set current_age = form.age.data if form.age.data is not none else selected_patient.age %}
+              {% if current_age is not none and (current_age < 1 or current_age > 100) %}
+              <option value="{{ current_age }}" selected>{{ current_age }}</option>
+              {% endif %}
+              {% for age_option in range(1, 101) %}
+              <option value="{{ age_option }}" {% if current_age == age_option %}selected{% endif %}>{{ age_option }}</option>
+              {% endfor %}
+            </select>
+            {% for e in form.age.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
           </div>
           <div class="col-6">
             {{ form.gender.label(class="form-label small fw-semibold") }}
@@ -40,7 +50,11 @@
         </div>
         <div class="mb-2">
           {{ form.phone.label(class="form-label small fw-semibold") }}
-          {{ form.phone(class="form-control") }}
+          <div class="input-group">
+            <span class="input-group-text fw-semibold">+91</span>
+            {{ form.phone(class="form-control", type="tel", inputmode="numeric", autocomplete="tel-national", placeholder="10-digit mobile number", pattern="[0-9]{10}", minlength="10", maxlength="10", title="Enter 10-digit mobile number", oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)") }}
+          </div>
+          {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
         </div>
         <div class="mb-2">
           {{ form.email.label(class="form-label small fw-semibold") }}
@@ -126,7 +140,15 @@
         <div class="row g-2 mb-2">
           <div class="col-6">
             {{ form.age.label(class="form-label small fw-semibold") }}
-            {{ form.age(class="form-control", placeholder=t('patients.placeholder_age')) }}
+            <select name="age" id="age" class="form-select" required>
+              <option value="" {% if form.age.data is none %}selected{% endif %}>Select age</option>
+              {% if form.age.data is not none and (form.age.data < 1 or form.age.data > 100) %}
+              <option value="{{ form.age.data }}" selected>{{ form.age.data }}</option>
+              {% endif %}
+              {% for age_option in range(1, 101) %}
+              <option value="{{ age_option }}" {% if form.age.data == age_option %}selected{% endif %}>{{ age_option }}</option>
+              {% endfor %}
+            </select>
             {% for e in form.age.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
           </div>
           <div class="col-6">
@@ -136,7 +158,11 @@
         </div>
         <div class="mb-2">
           {{ form.phone.label(class="form-label small fw-semibold") }}
-          {{ form.phone(class="form-control", placeholder="+91 ...") }}
+          <div class="input-group">
+            <span class="input-group-text fw-semibold">+91</span>
+            {{ form.phone(class="form-control", type="tel", inputmode="numeric", autocomplete="tel-national", placeholder="10-digit mobile number", pattern="[0-9]{10}", minlength="10", maxlength="10", title="Enter 10-digit mobile number", oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)") }}
+          </div>
+          {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
         </div>
         <div class="mb-2">
           {{ form.email.label(class="form-label small fw-semibold") }}

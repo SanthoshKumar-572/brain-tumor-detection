@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.reports') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('rep.heading') }}{% endblock %}
+{% block title %}{{ t('nav.reports') }} — NeuroScan{% endblock %}
+{% block page_heading %}Report{% endblock %}
 
 {% block content %}
 <div class="pipeline-stepper mb-3">
@@ -11,10 +11,7 @@
   <span class="pipeline-step active"><i class="bi bi-5-circle-fill"></i> {{ t('pipeline.report') }}</span>
 </div>
 
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ disclaimer }}</span>
-</div>
+<p class="doctor-note"><i class="bi bi-info-circle me-1"></i>Doctor confirmation required for every result.</p>
 
 <div class="row g-4">
   <div class="col-lg-5">

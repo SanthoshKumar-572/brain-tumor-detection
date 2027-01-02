@@ -1,20 +1,40 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.history') }} — {{ t('app.name') }}{% endblock %}
-{% block page_heading %}{{ t('hist.heading') }}{% endblock %}
+{% block title %}{{ t('nav.history') }} — NeuroScan{% endblock %}
+{% block page_heading %}History{% endblock %}
 
 {% block content %}
-<div class="disclaimer-banner mb-4 d-flex align-items-center gap-2">
-  <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
-  <span>{{ disclaimer }}</span>
-</div>
+<p class="doctor-note"><i class="bi bi-info-circle me-1"></i>Doctor confirmation required for every result.</p>
+
+{# Pass pagination values explicitly with safe defaults: a macro must not
+   rely on template variables being present (an older history_bp that does
+   not pass total_pages/page/q/selected_patient must not crash History). #}
+{% macro pagination(total_pages=1, page=1, q='', selected_patient=None) %}
+{% set total_pages = total_pages|default(1, true)|int %}
+{% set page = page|default(1, true)|int %}
+{% if total_pages > 1 %}
+<nav class="d-flex align-items-center justify-content-between mb-4" aria-label="History pages">
+  {% if page > 1 %}
+  <a class="btn btn-outline-primary btn-sm fw-semibold" href="{{ url_for('history.index', q=q, patient_db_id=selected_patient.id if selected_patient else '', page=page-1) }}">&larr; Previous</a>
+  {% else %}<span></span>{% endif %}
+  <span class="small text-muted">Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+  <a class="btn btn-outline-primary btn-sm fw-semibold" href="{{ url_for('history.index', q=q, patient_db_id=selected_patient.id if selected_patient else '', page=page+1) }}">Next &rarr;</a>
+  {% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
 
 <div class="med-card p-3 mb-4">
   <form method="GET" class="row g-2 align-items-end">
-    <div class="col-md-9">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search patient</label>
+      <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Name or patient ID">
+    </div>
+    <div class="col-md-5">
       <label class="form-label small fw-semibold mb-1">{{ t('hist.select_patient') }}</label>
       <select name="patient_db_id" class="form-select">
         <option value="" {% if not selected_patient %}selected{% endif %}>All Patients — Entire History</option>
-        {% for p in patients %}
+        {% for p in dropdown_patients %}
         <option value="{{ p.id }}" {% if selected_patient and selected_patient.id == p.id %}selected{% endif %}>
           {{ p.patient_id }} — {{ p.full_name }}
         </option>
@@ -25,6 +45,7 @@
       <button type="submit" class="btn btn-outline-primary w-100 fw-semibold">{{ t('hist.btn_view') }}</button>
     </div>
   </form>
+  {% if q %}<div class="small text-muted mt-2">{{ total_patients }} patient(s) found for “{{ q }}”. <a href="{{ url_for('history.index') }}">Clear search</a></div>{% endif %}
 </div>
 
 
@@ -33,7 +54,7 @@
     {% for entry in all_patients_data %}
     <div class="med-card p-4 mb-4">
       <h6 class="fw-bold text-dark mb-1"><i class="bi bi-person text-primary me-2"></i>{{ entry.patient.patient_id }} — {{ entry.patient.full_name }}</h6>
-      <div class="small text-muted mb-3">Age: {{ entry.patient.age }} | Gender: {{ entry.patient.gender }} | {{ entry.predictions|length }} prediction(s) | {{ entry.history_rows|length }} history event(s)</div>
+      <div class="small text-muted mb-3">Age: {{ entry.patient.age }} | Gender: {{ entry.patient.gender }} | {{ entry.predictions_total }} prediction(s) | {{ entry.history_total }} history event(s)</div>
       {% if entry.predictions %}
       <div class="table-responsive mb-3">
         <table class="table table-hover align-middle mb-0">
@@ -61,8 +82,9 @@
     </div>
     {% endfor %}
   {% else %}
-    <div class="med-card p-4"><p class="text-muted mb-0">No patients yet.</p></div>
+    <div class="med-card p-4"><p class="text-muted mb-0">No patients found.</p></div>
   {% endif %}
+  {{ pagination(total_pages|default(1, true), page|default(1, true), q|default('', true), selected_patient|default(None)) }}
 {% endif %}
 
 {% if selected_patient %}
@@ -128,4 +150,5 @@
   {% endif %}
 </div>
 {% endif %}
+{% if selected_patient %}{{ pagination(total_pages|default(1, true), page|default(1, true), q|default('', true), selected_patient) }}{% endif %}
 {% endblock %}
